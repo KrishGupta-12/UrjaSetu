@@ -22,6 +22,15 @@ export function UserDashboardHeader() {
 
     return (
         <nav className="flex items-center space-x-6 text-sm font-medium mx-6">
+             <Link
+                href="/dashboard/user"
+                className={cn(
+                    'transition-colors hover:text-primary flex items-center gap-2 font-semibold',
+                    pathname.startsWith('/dashboard') ? 'text-primary' : 'text-muted-foreground'
+                )}
+            >
+                Dashboard
+            </Link>
             {menuItems.map((item) => (
                 <Link
                     key={item.href}

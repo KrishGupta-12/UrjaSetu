@@ -31,34 +31,31 @@ export function Header() {
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         
-        {!isDashboard && (
-            <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-              {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                        'transition-colors hover:text-primary flex items-center gap-2',
-                        (pathname === link.href) ? 'text-primary' : 'text-muted-foreground'
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-              ))}
-            </nav>
-        )}
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                    'transition-colors hover:text-primary flex items-center gap-2',
+                    (pathname === link.href) ? 'text-primary' : 'text-muted-foreground'
+                )}
+              >
+                {link.label}
+              </Link>
+          ))}
+        </nav>
         
-        {isUserDashboard && <UserDashboardHeader />}
-        {isAdminDashboard && <AdminDashboardHeader />}
+        <div className="flex-1">
+            {isUserDashboard && <UserDashboardHeader />}
+            {isAdminDashboard && <AdminDashboardHeader />}
+        </div>
 
 
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex items-center justify-end space-x-4">
           { loading ? <Skeleton className="h-8 w-20" />
             : authState.isAuthenticated ? (
                 <>
-                    <Button asChild variant="outline">
-                        <Link href={authState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user'}>Dashboard</Link>
-                    </Button>
                     <Button onClick={logout} variant="secondary">Log Out</Button>
                 </>
             ) : (
