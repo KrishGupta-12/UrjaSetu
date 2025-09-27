@@ -9,8 +9,8 @@ import { PortfolioPieChart } from '@/components/dashboard/portfolio-pie-chart';
 
 export default async function DashboardPage() {
   const [userHoldings, distributionHistory, allFarms] = await Promise.all([
-    getUserHoldings('mock-user-id'),
-    getDistributionHistory('mock-user-id'),
+    getUserHoldings('mock-user-uid'),
+    getDistributionHistory('mock-user-uid'),
     getAllFarms(),
   ]);
 
@@ -22,8 +22,6 @@ export default async function DashboardPage() {
   const totalTokens = userHoldings.reduce((acc, holding) => acc + holding.tokens, 0);
 
   const monthlyEarnings = distributionHistory.filter(d => {
-    // A more robust date logic would be needed here for real-world app
-    const currentMonth = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
     // For mock purposes, let's hardcode to June 2024 to match mock data
     return d.month === 'June 2024';
   }).reduce((sum, dist) => sum + dist.creditInr, 0);
