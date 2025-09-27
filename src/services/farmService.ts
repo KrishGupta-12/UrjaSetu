@@ -49,12 +49,9 @@ export async function deleteFarm(farmId: string): Promise<void> {
 export async function purchaseTokens(userId: string, farmId: string, tokenAmount: number): Promise<void> {
     const farmRef = farmsCollection.doc(farmId);
     const userHoldingsCollection = db.collection("users").doc(userId).collection("holdings");
-    const holdingQuery = userHoldingsCollection.where("farmId", "==", farmId);
     
-    const batch = db.batch();
-
-    try {
-        const farmDoc = await farmRef.get();
+    await db.runTransaction(async (transaction) => {
+        const farmDoc = await transaction.get(farmRef);
         if (!farmDoc.exists) {
             throw new Error("Farm not found");
         }
@@ -65,35 +62,28 @@ export async function purchaseTokens(userId: string, farmId: string, tokenAmount
         }
 
         const newAvailableTokens = farmData.availableTokens - tokenAmount;
-        batch.update(farmRef, { availableTokens: newAvailableTokens });
+        transaction.update(farmRef, { availableTokens: newAvailableTokens });
 
-        const holdingSnapshot = await holdingQuery.get();
+        const holdingQuery = userHoldingsCollection.where("farmId", "==", farmId);
+        const holdingSnapshot = await transaction.get(holdingQuery);
+
         if (holdingSnapshot.empty) {
-            const farmInfo = await getFarmById(farmId);
-            if(!farmInfo) throw new Error("Farm not found");
-
             const newHolding: Omit<UserHolding, 'id'> = {
                 farmId,
                 tokens: tokenAmount,
-                farmName: farmInfo.name,
-                farmLocation: farmInfo.location,
-                imageUrlId: farmInfo.imageUrlId,
+                farmName: farmData.name,
+                farmLocation: farmData.location,
+                imageUrlId: farmData.imageUrlId,
             };
             const newHoldingRef = userHoldingsCollection.doc();
-            batch.set(newHoldingRef, newHolding);
+            transaction.set(newHoldingRef, newHolding);
         } else {
             const holdingDoc = holdingSnapshot.docs[0];
             const newTokens = holdingDoc.data().tokens + tokenAmount;
-            batch.update(holdingDoc.ref, { tokens: newTokens });
+            transaction.update(holdingDoc.ref, { tokens: newTokens });
         }
-        
-        await batch.commit();
+    });
 
-        revalidatePath('/dashboard/user');
-        revalidatePath('/buy');
-
-    } catch (error) {
-        console.error("Token purchase failed: ", error);
-        throw new Error("Failed to purchase tokens.");
-    }
+    revalidatePath('/dashboard/user');
+    revalidatePath('/buy');
 }
