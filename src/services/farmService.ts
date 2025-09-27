@@ -23,7 +23,7 @@ export async function getFarmById(id: string): Promise<Farm | null> {
 
 export async function addFarm(farmData: Omit<Farm, 'id'>): Promise<Farm> {
     const docRef = await addDoc(farmsCollection, farmData);
-    revalidatePath("/admin/farms");
+    revalidatePath("/dashboard/admin/farms");
     return { id: docRef.id, ...farmData };
 }
 
@@ -31,13 +31,13 @@ export async function updateFarm(farm: Farm): Promise<void> {
     const { id, ...farmData } = farm;
     const farmRef = doc(db, "farms", id);
     await updateDoc(farmRef, farmData);
-    revalidatePath("/admin/farms");
+    revalidatePath("/dashboard/admin/farms");
 }
 
 export async function deleteFarm(farmId: string): Promise<void> {
     const farmRef = doc(db, "farms", farmId);
     await deleteDoc(farmRef);
-    revalidatePath("/admin/farms");
+    revalidatePath("/dashboard/admin/farms");
 }
 
 export async function purchaseTokens(userId: string, farmId: string, tokenAmount: number): Promise<void> {
@@ -83,7 +83,7 @@ export async function purchaseTokens(userId: string, farmId: string, tokenAmount
         
         await batch.commit();
 
-        revalidatePath('/dashboard');
+        revalidatePath('/dashboard/user');
         revalidatePath('/buy');
 
     } catch (error) {
