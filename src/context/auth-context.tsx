@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 
                 let userDoc = await getUser(firebaseUser.uid);
                 
-                if (!userDoc) { // New user via Google Sign In or first time login after manual creation
+                if (!userDoc) { // New user via Google Sign In
                     const newUser: User = {
                       uid: firebaseUser.uid,
                       email: firebaseUser.email!,
@@ -67,13 +67,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
 
                 if(userDoc) {
-                    setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
-                    // Explicitly redirect if on login/signup page or at the root
-                    if(pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname === '/') {
-                        router.push(userDoc.role === 'admin' ? '/dashboard/admin' : '/dashboard/user');
+                    const newAuthState = { isAuthenticated: true, user: userDoc, role: userDoc.role };
+                    setAuthState(newAuthState);
+                    
+                    // Force redirect after login/signup is complete
+                    const targetPath = newAuthState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
+                    if (!pathname.startsWith('/dashboard')) {
+                         router.push(targetPath);
                     }
                 } else {
-                    // This case should ideally not be hit if user creation is robust
                     await fetch('/api/auth/session', { method: 'DELETE' });
                     setAuthState({ isAuthenticated: false, user: null, role: null });
                 }
