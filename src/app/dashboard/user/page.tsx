@@ -30,7 +30,7 @@ export default async function DashboardPage() {
 
 
   return (
-    <div className="container py-8">
+    <div className="space-y-8">
       <div className="flex justify-between items-start mb-8">
         <div>
             <h1 className="font-headline text-3xl font-bold">Your Dashboard</h1>

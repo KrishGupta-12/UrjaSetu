@@ -41,7 +41,7 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
     }));
     
   return (
-    <div className="h-60 w-full">
+    <div className="h-64 w-full">
       <ChartContainer config={chartConfig} className="mx-auto aspect-square h-full">
         <PieChart>
           <ChartTooltip
@@ -52,16 +52,19 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
             data={chartData}
             dataKey="value"
             nameKey="name"
-            innerRadius={60}
+            innerRadius={50}
             strokeWidth={5}
+            labelLine={false}
           >
             {chartData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.fill} />
             ))}
           </Pie>
            <ChartLegend
-            content={<ChartLegendContent nameKey="name" />}
-            className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+            content={<ChartLegendContent nameKey="name" className="flex-col gap-2" />}
+            verticalAlign="bottom"
+            align="left"
+            className="!p-0 [&>div]:!gap-2 [&>div]:!flex-col"
           />
         </PieChart>
       </ChartContainer>
