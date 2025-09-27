@@ -82,12 +82,12 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-8 grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+      <div className="mt-8 grid lg:grid-cols-2 gap-8">
+        <div className="lg:col-span-1">
           <Holdings holdings={userHoldings} />
         </div>
         <div className="lg:col-span-1">
-          <Card className="rounded-2xl shadow-lg">
+          <Card className="rounded-2xl shadow-lg h-full">
               <CardHeader>
                   <CardTitle className="font-headline">Portfolio Distribution</CardTitle>
               </CardHeader>
