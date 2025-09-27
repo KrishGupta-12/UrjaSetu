@@ -1,14 +1,13 @@
 import * as admin from 'firebase-admin';
 
 if (!process.env.FIREBASE_PROJECT_ID) {
-  // This is the only variable we absolutely need to check for this method.
-  // The rest are picked up automatically by the ADC.
   throw new Error('FIREBASE_PROJECT_ID must be set.');
 }
 
 if (!admin.apps.length) {
-  // Initialize without arguments to use Application Default Credentials
-  admin.initializeApp();
+  admin.initializeApp({
+    databaseURL: `https://${process.env.FIREBASE_PROJECT_ID}.firebaseio.com`
+  });
 }
 
 export const auth = admin.auth();
