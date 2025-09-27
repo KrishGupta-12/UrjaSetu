@@ -31,24 +31,25 @@ export function Header() {
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         
-        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-          {!isDashboard && navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                    'transition-colors hover:text-primary flex items-center gap-2',
-                    (pathname === link.href) ? 'text-primary' : 'text-muted-foreground'
-                )}
-              >
-                {link.label}
-              </Link>
-          ))}
-        </nav>
-        
         <div className="flex-1">
             {isUserDashboard && <UserDashboardHeader />}
             {isAdminDashboard && <AdminDashboardHeader />}
+            {!isDashboard && (
+              <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+                {navLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={cn(
+                          'transition-colors hover:text-primary flex items-center gap-2',
+                          (pathname === link.href) ? 'text-primary' : 'text-muted-foreground'
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                ))}
+              </nav>
+            )}
         </div>
 
 

@@ -7,7 +7,8 @@ import {
   BarChart2,
   Award,
   Bell,
-  ShoppingCart
+  ShoppingCart,
+  MessageSquare
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ const menuItems = [
   { href: "/dashboard/user/analytics", label: "Analytics", icon: BarChart2 },
   { href: "/dashboard/user/rewards", label: "Rewards", icon: Award },
   { href: "/dashboard/user/notifications", label: "Notifications", icon: Bell },
+  { href: "/forum", label: "Community", icon: MessageSquare },
 ];
 
 export function UserDashboardHeader() {
