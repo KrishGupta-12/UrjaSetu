@@ -1,11 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { Sun, MessageSquare } from 'lucide-react';
+import { Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/auth-context';
 import { Skeleton } from '../ui/skeleton';
+import { UserDashboardHeader } from './user-dashboard-header';
+import { AdminDashboardHeader } from './admin-dashboard-header';
 
 const navLinks = [
   { href: '/buy', label: 'Marketplace' },
@@ -17,7 +19,9 @@ export function Header() {
   const pathname = usePathname();
   const { authState, logout, loading } = useAuth();
   
-  const isDashboardPath = pathname.startsWith('/dashboard');
+  const isUserDashboard = pathname.startsWith('/dashboard/user');
+  const isAdminDashboard = pathname.startsWith('/dashboard/admin');
+  const isDashboard = isUserDashboard || isAdminDashboard;
 
   return (
     <header className={cn("sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60")}>
@@ -27,7 +31,7 @@ export function Header() {
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         
-        {!isDashboardPath && (
+        {!isDashboard && (
             <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
               {navLinks.map((link) => (
                   <Link
@@ -43,6 +47,10 @@ export function Header() {
               ))}
             </nav>
         )}
+        
+        {isUserDashboard && <UserDashboardHeader />}
+        {isAdminDashboard && <AdminDashboardHeader />}
+
 
         <div className="flex flex-1 items-center justify-end space-x-4">
           { loading ? <Skeleton className="h-8 w-20" />

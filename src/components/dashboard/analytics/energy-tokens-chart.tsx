@@ -33,7 +33,7 @@ const chartConfig = {
 export function EnergyTokensChart() {
   return (
     <div className="h-80 w-full">
-      <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+      <ChartContainer config={chartConfig} className="w-full h-full">
         <AreaChart
           accessibilityLayer
           data={chartData}
