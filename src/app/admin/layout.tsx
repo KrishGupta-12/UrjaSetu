@@ -1,6 +1,4 @@
-import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
-import { AdminSidebarContent } from "@/components/layout/admin-sidebar";
-import { Button } from "@/components/ui/button";
+import { Header } from "@/components/layout/header";
 
 export default function AdminLayout({
   children,
@@ -8,19 +6,11 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <AdminSidebarContent />
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex items-center justify-between p-4 sm:p-6 lg:p-8 lg:hidden border-b">
-          <h1 className="font-headline text-xl font-bold">UrjaSetu Admin</h1>
-          <SidebarTrigger />
-        </header>
-        <div className="p-4 sm:p-6 lg:p-8">
-            {children}
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <Header />
+      <div className="p-4 sm:p-6 lg:p-8 container">
+          {children}
+      </div>
+    </>
   );
 }

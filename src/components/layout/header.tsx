@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Sun } from 'lucide-react';
+import { Sun, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -31,33 +31,34 @@ export function Header() {
   }
 
   const navLinks = getNavLinks();
+  const isAdmin = authState.role === 'admin';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
-        <Link href="/" className="mr-8 flex items-center gap-2">
+        <Link href={isAdmin ? "/admin" : "/"} className="mr-8 flex items-center gap-2">
           <Sun className="h-6 w-6 text-primary" />
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         
-        { authState.isAuthenticated && !isLandingPage && (
+        { authState.isAuthenticated && (!isLandingPage || isAdmin) && (
             <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-                <Link
-                href="/"
-                className={cn(
-                    'transition-colors hover:text-primary',
-                    'text-muted-foreground'
+                {isAdmin && (
+                    <Link
+                        href="/"
+                        className={cn('transition-colors hover:text-primary flex items-center gap-1', 'text-muted-foreground')}
+                        >
+                        <Home className="h-4 w-4" />
+                        Site
+                    </Link>
                 )}
-                >
-                Home
-                </Link>
             {navLinks.map((link) => (
                 <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
                     'transition-colors hover:text-primary',
-                    pathname.startsWith(link.href) ? 'text-primary' : 'text-muted-foreground'
+                    (pathname === link.href || (pathname.startsWith(link.href) && link.href !== '/')) ? 'text-primary' : 'text-muted-foreground'
                 )}
                 >
                 {link.label}

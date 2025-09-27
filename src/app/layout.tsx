@@ -15,7 +15,8 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
   const noHeaderPaths = ['/login', '/signup'];
-  const showHeader = !noHeaderPaths.includes(pathname);
+  const showHeader = !noHeaderPaths.includes(pathname) && !pathname.startsWith('/admin');
+  const showFooter = !pathname.startsWith('/admin');
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -30,7 +31,7 @@ export default function RootLayout({
             <div className="flex flex-col min-h-screen bg-background">
                 {showHeader && <Header />}
                 <main className="flex-grow">{children}</main>
-                <Footer />
+                {showFooter && <Footer />}
             </div>
             <Chatbot />
             <Toaster />
