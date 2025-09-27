@@ -6,16 +6,20 @@ import type { User, UserHolding, Distribution, Farm } from "@/lib/types";
 
 export async function createUser(user: User): Promise<void> {
     const userRef = doc(db, "users", user.uid);
-    await setDoc(userRef, {
-        uid: user.uid,
-        email: user.email,
-        name: user.name || user.email,
-        role: user.role || 'user',
-    });
-
-    if (user.role === 'user') {
-        // Create dummy holdings and distribution for new users
-        await createInitialUserData(user.uid);
+    // Check if user already exists before creating to avoid overwriting role on Google sign-in
+    const userSnap = await getDoc(userRef);
+    if (!userSnap.exists()) {
+        await setDoc(userRef, {
+            uid: user.uid,
+            email: user.email,
+            name: user.name || user.email,
+            role: user.role || 'user',
+        });
+        
+        // Only create initial data for 'user' roles
+        if ((user.role || 'user') === 'user') {
+            await createInitialUserData(user.uid);
+        }
     }
 }
 

@@ -53,23 +53,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 
                 if (response.ok) {
                   const { role } = await response.json();
-                  const userDoc = await getUser(firebaseUser.uid);
-                  if (userDoc) {
-                      setAuthState({ isAuthenticated: true, user: userDoc, role });
-                      if(pathname.startsWith('/login') || pathname.startsWith('/signup')) {
-                          router.push(role === 'admin' ? '/admin' : '/dashboard');
-                      }
-                  } else { // New user via Google Sign In
+                  let userDoc = await getUser(firebaseUser.uid);
+                  
+                  if (!userDoc) { // New user via Google Sign In or first time login after manual creation
                       const newUser: User = {
                         uid: firebaseUser.uid,
                         email: firebaseUser.email!,
-                        name: firebaseUser.displayName!,
-                        role: 'user', // Google sign-in defaults to user
+                        name: firebaseUser.displayName! || 'New User',
+                        role: 'user', // Default role for Google sign-in
                       };
                       await createUser(newUser);
-                      setAuthState({ isAuthenticated: true, user: newUser, role: 'user' });
-                      router.push('/dashboard');
+                      userDoc = await getUser(firebaseUser.uid);
                   }
+
+                  if(userDoc) {
+                      setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
+                      if(pathname.startsWith('/login') || pathname.startsWith('/signup')) {
+                          router.push(userDoc.role === 'admin' ? '/admin' : '/dashboard');
+                      }
+                  }
+                } else {
+                    // This can happen if the session API fails
+                    setAuthState({ isAuthenticated: false, user: null, role: null });
                 }
             } else {
                 setAuthState({ isAuthenticated: false, user: null, role: null });
