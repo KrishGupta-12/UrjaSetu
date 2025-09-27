@@ -39,9 +39,17 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
         value: holding.tokens,
         fill: chartConfig[holding.farmName]?.color || "hsl(var(--chart-4))",
     }));
+
+    if (chartData.length === 0) {
+      return (
+        <div className="flex h-96 w-full items-center justify-center">
+          <p className="text-muted-foreground">No data to display.</p>
+        </div>
+      );
+    }
     
   return (
-    <div className="h-64 w-full">
+    <div className="h-96 w-full">
       <ChartContainer config={chartConfig} className="mx-auto aspect-square h-full">
         <PieChart>
           <ChartTooltip
@@ -52,12 +60,37 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
             data={chartData}
             dataKey="value"
             nameKey="name"
-            innerRadius={50}
+            innerRadius={60}
             strokeWidth={5}
             labelLine={false}
+            label={({
+              cx,
+              cy,
+              midAngle,
+              innerRadius,
+              outerRadius,
+              percent,
+            }) => {
+              const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+              const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+              const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+
+              return (
+                <text
+                  x={x}
+                  y={y}
+                  fill="white"
+                  textAnchor={x > cx ? 'start' : 'end'}
+                  dominantBaseline="central"
+                  className="text-xs font-bold"
+                >
+                  {`${(percent * 100).toFixed(0)}%`}
+                </text>
+              );
+            }}
           >
             {chartData.map((entry) => (
-                <Cell key={`cell-${entry.name}`} fill={entry.fill} />
+                <Cell key={`cell-${entry.name}`} fill={entry.fill} stroke={entry.fill} />
             ))}
           </Pie>
            <ChartLegend
@@ -65,7 +98,6 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
             verticalAlign="bottom"
             align="center"
             wrapperStyle={{
-                bottom: 0,
                 fontSize: '12px',
             }}
           />

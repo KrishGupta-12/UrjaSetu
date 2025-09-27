@@ -38,6 +38,14 @@ export function HoldingsBarChart({ holdings }: HoldingsBarChartProps) {
         fill: chartConfig[holding.farmName]?.color || "hsl(var(--chart-4))",
     }));
 
+    if (chartData.length === 0) {
+        return (
+            <div className="flex h-96 w-full items-center justify-center">
+                <p className="text-muted-foreground">No data to display.</p>
+            </div>
+        );
+    }
+
     return (
         <div className="h-96 w-full">
             <ChartContainer config={chartConfig} className="w-full h-full">
@@ -45,7 +53,7 @@ export function HoldingsBarChart({ holdings }: HoldingsBarChartProps) {
                     accessibilityLayer
                     data={chartData}
                     layout="vertical"
-                    margin={{ left: 10, right: 10 }}
+                    margin={{ left: 10, right: 30 }}
                 >
                     <CartesianGrid horizontal={false} />
                     <YAxis
@@ -57,7 +65,7 @@ export function HoldingsBarChart({ holdings }: HoldingsBarChartProps) {
                         width={150}
                         tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     />
-                    <XAxis dataKey="tokens" type="number" hide />
+                    <XAxis dataKey="tokens" type="number" />
                     <ChartTooltip
                         cursor={false}
                         content={<ChartTooltipContent indicator="line" />}
