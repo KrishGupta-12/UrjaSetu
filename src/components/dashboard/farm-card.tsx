@@ -1,0 +1,53 @@
+import Image from 'next/image';
+import type { Holding } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { MapPin } from 'lucide-react';
+
+type FarmCardProps = {
+  holding: Holding;
+};
+
+export function FarmCard({ holding }: FarmCardProps) {
+  const ownershipPercentage = (holding.tokens / holding.totalTokens) * 100;
+  const farmImage = PlaceHolderImages.find(p => p.id === holding.imageUrlId);
+
+  return (
+    <Card className="rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden">
+      <CardHeader className="p-0">
+        <div className="relative h-48 w-full">
+          {farmImage ? (
+             <Image
+                src={farmImage.imageUrl}
+                alt={farmImage.description}
+                fill
+                className="object-cover"
+                data-ai-hint={farmImage.imageHint}
+              />
+          ) : (
+            <div className="w-full h-full bg-muted" />
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="p-4">
+        <CardTitle className="font-headline text-xl">{holding.farmName}</CardTitle>
+        <CardDescription className="flex items-center gap-1 text-sm mt-1">
+          <MapPin className="w-3 h-3"/>
+          {holding.farmLocation}
+        </CardDescription>
+        <div className="mt-4">
+          <div className="flex justify-between items-baseline mb-1">
+            <span className="text-sm font-medium">Your Tokens:</span>
+            <span className="font-bold text-lg">{holding.tokens}</span>
+          </div>
+          <div className="flex justify-between items-baseline">
+             <span className="text-sm font-medium">Ownership:</span>
+            <span className="font-bold text-lg">{ownershipPercentage.toFixed(2)}%</span>
+          </div>
+          <Progress value={ownershipPercentage} className="w-full h-2 mt-2" />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

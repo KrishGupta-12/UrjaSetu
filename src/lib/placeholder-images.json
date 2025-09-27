@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-solar-panels",
+      "description": "Vast array of solar panels under a bright sun",
+      "imageUrl": "https://images.unsplash.com/photo-1668097613572-40b7c11c8727?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzb2xhciUyMHBhbmVsc3xlbnwwfHx8fDE3NTg4Nzg2MTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "solar panels"
+    },
+    {
+      "id": "feature-token-purchase",
+      "description": "A person using a laptop to purchase tokens online",
+      "imageUrl": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvbmxpbmUlMjBwYXltZW50fGVufDB8fHx8MTc1ODkzMzgwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "online payment"
+    },
+    {
+      "id": "feature-holdings",
+      "description": "A digital dashboard showing investment portfolio growth",
+      "imageUrl": "https://images.unsplash.com/photo-1629963918958-1b62cfe3fe92?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxpbnZlc3RtZW50JTIwZGFzaGJvYXJkfGVufDB8fHx8MTc1ODk3NDA2NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "investment dashboard"
+    },
+    {
+      "id": "feature-rewards",
+      "description": "Glowing lightbulb symbolizing energy and rewards",
+      "imageUrl": "https://images.unsplash.com/photo-1573738607591-4d474ce2e9a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZW5lcmd5JTIwcmV3YXJkc3xlbnwwfHx8fDE3NTg5NzQwNjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "energy rewards"
+    },
+    {
+      "id": "farm-rajasthan-solarpark",
+      "description": "Bhadla Solar Park in Rajasthan, a vast expanse of solar panels in a desert landscape.",
+      "imageUrl": "https://images.unsplash.com/photo-1681407667247-6e8ace597b61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkZXNlcnQlMjBzb2xhcnxlbnwwfHx8fDE3NTg5NzQwNjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "desert solar"
+    },
+    {
+      "id": "farm-gujarat-solarpark",
+      "description": "Charanka Solar Park in Gujarat, with panels stretching towards the horizon.",
+      "imageUrl": "https://images.unsplash.com/photo-1508790762848-8a3096277c8f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzb2xhciUyMGZhcm18ZW58MHx8fHwxNzU4OTM4MzM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "solar farm"
+    },
+    {
+      "id": "farm-karnataka-solarpark",
+      "description": "Pavagada Solar Park in Karnataka, showcasing the scale of renewable energy projects.",
+      "imageUrl": "https://images.unsplash.com/photo-1452179535021-368bb0edc3a8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyZW5ld2FibGUlMjBlbmVyZ3l8ZW58MHx8fHwxNzU4OTE3MDY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "renewable energy"
+    }
+  ]
 }
