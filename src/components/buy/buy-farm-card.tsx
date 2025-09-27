@@ -9,6 +9,7 @@ import { Button } from '../ui/button';
 import { PurchaseDialog } from './purchase-dialog';
 import { useState } from 'react';
 import { Progress } from '../ui/progress';
+import Link from 'next/link';
 
 type BuyFarmCardProps = {
   farm: Farm;
@@ -74,7 +75,9 @@ export function BuyFarmCard({ farm }: BuyFarmCardProps) {
 
         </CardContent>
         <CardFooter className="p-4 grid grid-cols-2 gap-2">
-          <Button variant="outline" className="w-full">View Details</Button>
+          <Button variant="outline" className="w-full" asChild>
+            <Link href={`/dashboard/user/buy/${farm.id}`}>View Details</Link>
+          </Button>
           <Button className="w-full" onClick={() => setDialogOpen(true)}>Buy Tokens</Button>
         </CardFooter>
       </Card>
