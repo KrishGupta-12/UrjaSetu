@@ -16,7 +16,7 @@ type DistributionHistoryProps = {
 
 export function DistributionHistory({ history }: DistributionHistoryProps) {
   return (
-    <section className="mt-12">
+    <section className="mt-8">
        <Card className="rounded-2xl shadow-lg">
         <CardHeader>
           <CardTitle className="font-headline text-2xl font-bold">Distribution History</CardTitle>
