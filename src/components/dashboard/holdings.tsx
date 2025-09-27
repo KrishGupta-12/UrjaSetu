@@ -1,7 +1,7 @@
 import type { UserHolding } from '@/lib/types';
-import { FarmCard } from './farm-card';
 import { getAllFarms } from '@/services/farmService';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
+import { HoldingsBarChart } from './holdings-bar-chart';
 
 type HoldingsProps = {
   holdings: UserHolding[];
@@ -30,13 +30,7 @@ export async function Holdings({ holdings }: HoldingsProps) {
         <CardTitle className="font-headline text-2xl font-bold">Your Holdings</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {holdings.map((holding) => {
-                const farm = allFarms.find(f => f.id === holding.farmId);
-                if (!farm) return null;
-                return <FarmCard key={holding.farmId} holding={holding} farm={farm} />
-            })}
-        </div>
+        <HoldingsBarChart holdings={holdings} />
       </CardContent>
     </Card>
   );

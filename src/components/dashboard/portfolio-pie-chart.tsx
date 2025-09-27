@@ -27,7 +27,7 @@ const chartConfig = {
     label: "Gujarat Solar One",
     color: "hsl(var(--chart-3))",
   }
-}
+} satisfies Record<string, any>;
 
 type PortfolioPieChartProps = {
     holdings: UserHolding[]
@@ -37,7 +37,7 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
     const chartData = holdings.map(holding => ({
         name: holding.farmName,
         value: holding.tokens,
-        fill: `var(--color-${holding.farmName.replace(/ /g, '-')})`,
+        fill: chartConfig[holding.farmName]?.color || "hsl(var(--chart-4))",
     }));
     
   return (
@@ -56,15 +56,18 @@ export function PortfolioPieChart({ holdings }: PortfolioPieChartProps) {
             strokeWidth={5}
             labelLine={false}
           >
-            {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.fill} />
+            {chartData.map((entry) => (
+                <Cell key={`cell-${entry.name}`} fill={entry.fill} />
             ))}
           </Pie>
            <ChartLegend
-            content={<ChartLegendContent nameKey="name" className="flex-col gap-2" />}
+            content={<ChartLegendContent nameKey="name" />}
             verticalAlign="bottom"
-            align="left"
-            className="!p-0 [&>div]:!gap-2 [&>div]:!flex-col"
+            align="center"
+            wrapperStyle={{
+                bottom: 0,
+                fontSize: '12px',
+            }}
           />
         </PieChart>
       </ChartContainer>
