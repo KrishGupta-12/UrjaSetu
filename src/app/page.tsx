@@ -6,7 +6,7 @@ import { CTA } from '@/components/sections/landing/cta';
 
 export default function Home() {
   return (
-    <div>
+    <div className="space-y-20 md:space-y-28">
       <Hero />
       <HowItWorks />
       <DetailedFeatures />

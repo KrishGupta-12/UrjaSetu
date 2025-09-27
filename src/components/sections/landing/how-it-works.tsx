@@ -22,8 +22,7 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section className="bg-muted py-20 sm:py-28">
-      <div className="container">
+    <section id="how-it-works" className="container">
         <div className="text-center mb-12">
             <h2 className="font-headline text-3xl md:text-4xl font-bold">Simple, Transparent, Rewarding</h2>
             <p className="mt-2 text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -32,7 +31,7 @@ export function HowItWorks() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {steps.map((step) => (
-                <Card key={step.title} className="text-center p-6 rounded-2xl shadow-lg border-transparent hover:border-primary transition-colors duration-300">
+                <Card key={step.title} className="text-center p-6 rounded-2xl shadow-lg border-transparent hover:border-primary transition-colors duration-300 bg-muted/50">
                    <CardHeader className="items-center">
                         <div className="p-4 bg-primary/10 rounded-full">
                             {step.icon}
@@ -45,7 +44,6 @@ export function HowItWorks() {
                 </Card>
             ))}
         </div>
-      </div>
     </section>
   );
 }
