@@ -1,14 +1,15 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { allFarms } from '@/lib/mock-data';
 import { generateFarmSummaryReport } from '@/ai/flows/generate-farm-summary-report';
 import { Skeleton } from '../ui/skeleton';
+import { getAllFarms } from '@/services/farmService';
+import type { Farm } from '@/lib/types';
 
 const mockMonthlyDataCsv = `Month,kWh Output
 Jan,250000
@@ -22,15 +23,24 @@ Jun,360000`;
 export function ReportGenerator() {
     const [isLoading, setIsLoading] = useState(false);
     const [report, setReport] = useState('');
-    const [selectedFarm, setSelectedFarm] = useState<string>('');
+    const [farms, setFarms] = useState<Farm[]>([]);
+    const [selectedFarmId, setSelectedFarmId] = useState<string>('');
+
+    useEffect(() => {
+        async function fetchFarms() {
+            const allFarms = await getAllFarms();
+            setFarms(allFarms);
+        }
+        fetchFarms();
+    }, []);
 
     const handleGenerate = async () => {
-        if (!selectedFarm) return;
+        if (!selectedFarmId) return;
         
         setIsLoading(true);
         setReport('');
         
-        const farm = allFarms.find(f => f.id === selectedFarm);
+        const farm = farms.find(f => f.id === selectedFarmId);
         if (!farm) {
             setIsLoading(false);
             return;
@@ -60,12 +70,12 @@ export function ReportGenerator() {
                 <CardContent className="space-y-4">
                      <div className="space-y-2">
                         <Label htmlFor="farm">Farm</Label>
-                        <Select onValueChange={setSelectedFarm} value={selectedFarm}>
+                        <Select onValueChange={setSelectedFarmId} value={selectedFarmId}>
                             <SelectTrigger id="farm">
                                 <SelectValue placeholder="Select a farm" />
                             </SelectTrigger>
                             <SelectContent>
-                                {allFarms.map(farm => (
+                                {farms.map(farm => (
                                     <SelectItem key={farm.id} value={farm.id}>{farm.name}</SelectItem>
                                 ))}
                             </SelectContent>
@@ -78,7 +88,7 @@ export function ReportGenerator() {
                     </div>
                 </CardContent>
                 <CardFooter>
-                    <Button onClick={handleGenerate} disabled={isLoading || !selectedFarm}>
+                    <Button onClick={handleGenerate} disabled={isLoading || !selectedFarmId}>
                         {isLoading ? 'Generating...' : 'Generate Report'}
                     </Button>
                 </CardFooter>

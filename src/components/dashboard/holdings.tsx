@@ -1,12 +1,14 @@
-import type { UserHolding, Farm } from '@/lib/types';
+import type { UserHolding } from '@/lib/types';
 import { FarmCard } from './farm-card';
+import { getAllFarms } from '@/services/farmService';
 
 type HoldingsProps = {
   holdings: UserHolding[];
-  farms: Farm[];
 };
 
-export function Holdings({ holdings, farms }: HoldingsProps) {
+export async function Holdings({ holdings }: HoldingsProps) {
+  const allFarms = await getAllFarms();
+
   if (holdings.length === 0) {
     return (
       <section>
@@ -26,7 +28,7 @@ export function Holdings({ holdings, farms }: HoldingsProps) {
       <h2 className="font-headline text-2xl font-bold mb-4">Your Holdings</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {holdings.map((holding) => {
-            const farm = farms.find(f => f.id === holding.farmId);
+            const farm = allFarms.find(f => f.id === holding.farmId);
             if (!farm) return null;
             return <FarmCard key={holding.farmId} holding={holding} farm={farm} />
         })}

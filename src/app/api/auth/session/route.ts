@@ -23,13 +23,13 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const idToken = await request.text();
+  const { idToken } = await request.json();
 
   const expiresIn = 60 * 60 * 24 * 5 * 1000; // 5 days
 
   try {
     const sessionCookie = await auth.createSessionCookie(idToken, { expiresIn });
-    cookies().set("session", sessionCookie, { maxAge: expiresIn, httpOnly: true, secure: true });
+    cookies().set("session", sessionCookie, { maxAge: expiresIn, httpOnly: true, secure: process.env.NODE_ENV === 'production' });
     
     // Also need to get user role
     const decodedClaims = await auth.verifyIdToken(idToken);

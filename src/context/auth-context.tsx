@@ -44,33 +44,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             if (firebaseUser) {
-                const userDoc = await getUser(firebaseUser.uid);
-                if (userDoc) {
-                    setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
-                    if(pathname.startsWith('/login') || pathname.startsWith('/signup')) {
-                        router.push(userDoc.role === 'admin' ? '/admin' : '/dashboard');
-                    }
-                } else {
-                    // This case handles Google sign-in for new users
-                    const newUser: User = {
+                const idToken = await firebaseUser.getIdToken();
+                const response = await fetch('/api/auth/session', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ idToken }),
+                });
+                
+                if (response.ok) {
+                  const { role } = await response.json();
+                  const userDoc = await getUser(firebaseUser.uid);
+                  if (userDoc) {
+                      setAuthState({ isAuthenticated: true, user: userDoc, role });
+                      if(pathname.startsWith('/login') || pathname.startsWith('/signup')) {
+                          router.push(role === 'admin' ? '/admin' : '/dashboard');
+                      }
+                  } else { // New user via Google Sign In
+                      const newUser: User = {
                         uid: firebaseUser.uid,
                         email: firebaseUser.email!,
                         name: firebaseUser.displayName!,
                         role: 'user', // Google sign-in defaults to user
-                    };
-                    await createUser(newUser);
-                    setAuthState({ isAuthenticated: true, user: newUser, role: 'user' });
-                    router.push('/dashboard');
+                      };
+                      await createUser(newUser);
+                      setAuthState({ isAuthenticated: true, user: newUser, role: 'user' });
+                      router.push('/dashboard');
+                  }
                 }
             } else {
                 setAuthState({ isAuthenticated: false, user: null, role: null });
+                await fetch('/api/auth/session', { method: 'DELETE' });
             }
             setLoading(false);
         });
 
         return () => unsubscribe();
     }, [router, pathname]);
-
+    
     const login = async (email: string, password: string) => {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         return userCredential.user;
@@ -93,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const loginWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
-        // onAuthStateChanged will handle the rest, defaulting to 'user' role for new sign-ups
+        // onAuthStateChanged will handle the rest
         return result.user;
     }
 

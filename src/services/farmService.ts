@@ -63,7 +63,6 @@ export async function purchaseTokens(userId: string, farmId: string, tokenAmount
 
         const holdingSnapshot = await getDocs(holdingQuery);
         if (holdingSnapshot.empty) {
-            const newHoldingRef = doc(userHoldingsCollection);
             const farmInfo = await getFarmById(farmId);
             if(!farmInfo) throw new Error("Farm not found");
 
@@ -74,6 +73,7 @@ export async function purchaseTokens(userId: string, farmId: string, tokenAmount
                 farmLocation: farmInfo.location,
                 imageUrlId: farmInfo.imageUrlId,
             };
+            const newHoldingRef = doc(userHoldingsCollection);
             batch.set(newHoldingRef, newHolding);
         } else {
             const holdingDoc = holdingSnapshot.docs[0];

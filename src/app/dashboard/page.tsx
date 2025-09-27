@@ -2,7 +2,6 @@ import { Holdings } from '@/components/dashboard/holdings';
 import { DistributionHistory } from '@/components/dashboard/distribution-history';
 import { getUserHoldings, getDistributionHistory } from '@/services/userService';
 import { getAllFarms } from '@/services/farmService';
-import { auth } from '@/lib/firebase'; // We need a way to get current user on server
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 
@@ -23,7 +22,12 @@ export default async function DashboardPage() {
     return acc + (holding.tokens * (farm?.pricePerToken || 0));
   }, 0);
   
-  const monthlyEarnings = distributionHistory.filter(d => d.month === 'July 2024').reduce((sum, dist) => sum + dist.creditInr, 0);
+  const monthlyEarnings = distributionHistory.filter(d => {
+    // A more robust date logic would be needed here for real-world app
+    const currentMonth = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+    return d.month === currentMonth;
+  }).reduce((sum, dist) => sum + dist.creditInr, 0);
+
 
   return (
     <div className="container py-8">
