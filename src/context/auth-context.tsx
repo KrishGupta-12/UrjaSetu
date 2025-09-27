@@ -43,38 +43,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            setLoading(true);
             if (firebaseUser) {
                 const idToken = await firebaseUser.getIdToken();
-                const response = await fetch('/api/auth/session', {
+                // Create session cookie
+                await fetch('/api/auth/session', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ idToken }),
                 });
                 
-                if (response.ok) {
-                  let userDoc = await getUser(firebaseUser.uid);
-                  
-                  if (!userDoc) { // New user via Google Sign In or first time login after manual creation
-                      const newUser: User = {
-                        uid: firebaseUser.uid,
-                        email: firebaseUser.email!,
-                        name: firebaseUser.displayName! || 'New User',
-                        role: 'user', // Default role for Google sign-in
-                      };
-                      await createUser(newUser);
-                      userDoc = await getUser(firebaseUser.uid);
-                  }
+                let userDoc = await getUser(firebaseUser.uid);
+                
+                if (!userDoc) { // New user via Google Sign In or first time login after manual creation
+                    const newUser: User = {
+                      uid: firebaseUser.uid,
+                      email: firebaseUser.email!,
+                      name: firebaseUser.displayName || firebaseUser.email!.split('@')[0],
+                      role: 'user', // Default role for Google sign-in
+                    };
+                    await createUser(newUser);
+                    userDoc = await getUser(firebaseUser.uid);
+                }
 
-                  if(userDoc) {
-                      setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
-                      if(pathname.startsWith('/login') || pathname.startsWith('/signup')) {
-                          router.push(userDoc.role === 'admin' ? '/dashboard/admin' : '/dashboard/user');
-                      }
-                  }
+                if(userDoc) {
+                    setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
+                    // Explicitly redirect if on login/signup page or at the root
+                    if(pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname === '/') {
+                        router.push(userDoc.role === 'admin' ? '/dashboard/admin' : '/dashboard/user');
+                    }
                 } else {
-                    // This can happen if the session API fails
+                    // This case should ideally not be hit if user creation is robust
+                    await fetch('/api/auth/session', { method: 'DELETE' });
                     setAuthState({ isAuthenticated: false, user: null, role: null });
                 }
+
             } else {
                 setAuthState({ isAuthenticated: false, user: null, role: null });
                 await fetch('/api/auth/session', { method: 'DELETE' });
@@ -83,10 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
 
         return () => unsubscribe();
-    }, [router, pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     
     const login = async (email: string, password: string) => {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        // onAuthStateChanged will handle the rest
         return userCredential.user;
     };
 
@@ -113,7 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const logout = async () => {
         await signOut(auth);
-        setAuthState({isAuthenticated: false, user: null, role: null});
+        // The onAuthStateChanged listener will handle clearing state and session cookies
         toast({title: 'Logged Out', description: 'You have been successfully logged out.'});
         router.push('/login');
     };
