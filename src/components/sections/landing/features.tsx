@@ -21,7 +21,7 @@ const features = [
 
 export function Features() {
   return (
-    <section className="container py-20 sm:py-28">
+    <section id="how-it-works" className="container py-20 sm:py-28 scroll-mt-20">
       <div className="text-center mb-12">
         <h2 className="font-headline text-3xl md:text-4xl font-bold">How UrjaSetu Works</h2>
         <p className="mt-2 text-lg text-muted-foreground max-w-2xl mx-auto">

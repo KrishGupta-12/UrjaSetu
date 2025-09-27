@@ -31,8 +31,8 @@ export function Hero() {
           <Button size="lg" asChild variant="secondary">
             <Link href="/login">Get Started</Link>
           </Button>
-          <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white hover:text-primary">
-            Learn More
+          <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white hover:text-primary" asChild>
+            <Link href="#how-it-works">Learn More</Link>
           </Button>
         </div>
       </div>
