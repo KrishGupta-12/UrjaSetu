@@ -1,4 +1,4 @@
-import type { Holding, Distribution, Farm } from './types';
+import type { Holding, Distribution, Farm, User } from './types';
 
 export const userHoldings: Holding[] = [
   {
@@ -58,4 +58,13 @@ export const allFarms: Farm[] = [
         pricePerToken: 5200,
         imageUrlId: 'farm-karnataka-solarpark',
     },
+];
+
+export const allUsers: User[] = [
+  { id: 'USR001', name: 'Aarav Sharma', email: 'aarav.sharma@example.com', role: 'user', totalTokens: 150 },
+  { id: 'USR002', name: 'Diya Patel', email: 'diya.patel@example.com', role: 'user', totalTokens: 50 },
+  { id: 'USR003', name: 'Vihaan Singh', email: 'vihaan.singh@example.com', role: 'user', totalTokens: 200 },
+  { id: 'USR004', name: 'Ananya Reddy', email: 'ananya.reddy@example.com', role: 'user', totalTokens: 100 },
+  { id: 'USR005', name: 'Ishaan Kumar', email: 'ishaan.kumar@example.com', role: 'user', totalTokens: 300 },
+  { id: 'ADMIN01', name: 'Admin', email: 'admin@example.com', role: 'admin', totalTokens: 0 },
 ];

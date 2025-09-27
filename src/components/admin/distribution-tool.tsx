@@ -6,26 +6,85 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { allFarms } from '@/lib/mock-data';
+import { allFarms, allUsers } from '@/lib/mock-data';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+import type { Farm } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
-// Mock data for preview
-const previewData = [
-    { userId: 'USR001', tokens: 150, share: '1.50%', kwh: 30, credit: 120 },
-    { userId: 'USR002', tokens: 50, share: '0.50%', kwh: 10, credit: 40 },
-    { userId: 'USR003', tokens: 200, share: '2.00%', kwh: 40, credit: 160 },
-];
+type DistributionPreview = {
+    userId: string;
+    tokens: number;
+    share: string;
+    kwh: number;
+    credit: number;
+};
 
 export function DistributionTool() {
+    const [selectedFarmId, setSelectedFarmId] = useState<string>('');
+    const [totalKwh, setTotalKwh] = useState<string>('');
+    const [creditRate, setCreditRate] = useState<string>('4.00');
+    const [preview, setPreview] = useState<DistributionPreview[]>([]);
     const [isPreview, setIsPreview] = useState(false);
+    const { toast } = useToast();
 
     const handleDryRun = () => {
+        const farm = allFarms.find(f => f.id === selectedFarmId);
+        const kwh = parseFloat(totalKwh);
+        const rate = parseFloat(creditRate);
+
+        if (!farm || !kwh || !rate) {
+            toast({
+                title: "Invalid Input",
+                description: "Please select a farm and enter valid numbers for kWh and credit rate.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        const farmHolders = allUsers.filter(user => user.totalTokens > 0);
+        const totalFarmTokensHeldByUser = farmHolders.reduce((sum, user) => sum + user.totalTokens, 0);
+
+        if (totalFarmTokensHeldByUser === 0) {
+            toast({
+                title: "No Token Holders",
+                description: "There are no users holding tokens for any farm.",
+                variant: "destructive",
+            });
+            return;
+        }
+        
+        // For this demo, we assume tokens are interchangeable across farms.
+        // A real app would track tokens per farm.
+        const distributionPreview = farmHolders.map(user => {
+            const share = user.totalTokens / farm.totalTokens;
+            const userKwh = kwh * share;
+            const userCredit = userKwh * rate;
+            return {
+                userId: user.id,
+                tokens: user.totalTokens,
+                share: (share * 100).toFixed(2) + '%',
+                kwh: userKwh,
+                credit: userCredit
+            };
+        });
+
+        setPreview(distributionPreview);
         setIsPreview(true);
+        toast({
+            title: "Dry Run Successful",
+            description: "Distribution preview has been generated.",
+        });
     };
 
     const handleExecute = () => {
+        // In a real app, this would trigger a backend process
         console.log("Executing distribution...");
+        toast({
+            title: "Distribution Executed",
+            description: "Credits have been distributed to token holders.",
+        });
         setIsPreview(false);
+        setPreview([]);
     };
 
     return (
@@ -37,7 +96,7 @@ export function DistributionTool() {
             <CardContent className="grid md:grid-cols-3 gap-6">
                 <div className="space-y-2">
                     <Label htmlFor="farm">Farm</Label>
-                    <Select>
+                    <Select value={selectedFarmId} onValueChange={setSelectedFarmId}>
                         <SelectTrigger id="farm">
                             <SelectValue placeholder="Select a farm" />
                         </SelectTrigger>
@@ -50,11 +109,11 @@ export function DistributionTool() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="kwh">Total kWh Generated</Label>
-                    <Input id="kwh" type="number" placeholder="e.g., 200000" />
+                    <Input id="kwh" type="number" placeholder="e.g., 200000" value={totalKwh} onChange={e => setTotalKwh(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="credit-rate">Credit Rate (₹ per kWh)</Label>
-                    <Input id="credit-rate" type="number" placeholder="e.g., 4.00" defaultValue="4.00"/>
+                    <Input id="credit-rate" type="number" placeholder="e.g., 4.00" value={creditRate} onChange={e => setCreditRate(e.target.value)} />
                 </div>
             </CardContent>
             <CardFooter className="gap-4">
@@ -76,7 +135,7 @@ export function DistributionTool() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {previewData.map(row => (
+                            {preview.map(row => (
                                 <TableRow key={row.userId}>
                                     <TableCell>{row.userId}</TableCell>
                                     <TableCell>{row.tokens}</TableCell>
