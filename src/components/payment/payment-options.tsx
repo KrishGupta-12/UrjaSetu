@@ -5,15 +5,31 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { CreditCard, Landmark, Wallet } from 'lucide-react';
+import { CreditCard, Landmark } from 'lucide-react';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 const UpiIcon = ({src, alt}: {src: string, alt: string}) => (
-    <Image src={src} alt={alt} width={64} height={24} className="h-6 object-contain" />
+    <Image src={src} alt={alt} width={64} height={24} className="h-6 object-contain" unoptimized />
 );
 
 export function PaymentOptions() {
     const [selectedOption, setSelectedOption] = useState('gpay');
+    const { toast } = useToast();
+    const router = useRouter();
+
+    const handlePayment = () => {
+        // In a real app, you would handle payment processing here.
+        toast({
+            title: "Payment Successful!",
+            description: "Your tokens have been added to your portfolio.",
+        });
+
+        setTimeout(() => {
+            router.push('/dashboard');
+        }, 2000);
+    }
 
     return (
         <Card className="rounded-2xl shadow-lg">
@@ -45,7 +61,7 @@ export function PaymentOptions() {
                 </RadioGroup>
             </CardContent>
             <CardFooter>
-                 <Button className="w-full" size="lg">Pay Now</Button>
+                 <Button className="w-full" size="lg" onClick={handlePayment}>Pay Now</Button>
             </CardFooter>
         </Card>
     )
