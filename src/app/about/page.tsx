@@ -5,22 +5,22 @@ import { Lightbulb, Rocket, Users } from "lucide-react";
 
 const teamMembers = [
   {
-    name: "Aarav Sharma",
+    name: "Krish Gupta",
     role: "Founder & CEO",
-    avatar: "https://i.pravatar.cc/150?u=aarav",
-    bio: "A renewable energy enthusiast with a background in finance, Aarav founded UrjaSetu to bridge the gap between green energy projects and everyday investors."
+    avatar: "https://i.pravatar.cc/150?u=krish",
+    bio: "A renewable energy enthusiast with a background in finance, Krish founded UrjaSetu to bridge the gap between green energy projects and everyday investors."
   },
   {
-    name: "Priya Singh",
+    name: "Shreyansh Mall",
     role: "Head of Technology",
-    avatar: "https://i.pravatar.cc/150?u=priya",
-    bio: "Priya is the architect behind our secure and scalable platform. She is passionate about using technology to create a positive environmental impact."
+    avatar: "https://i.pravatar.cc/150?u=shreyansh",
+    bio: "Shreyansh is the architect behind our secure and scalable platform. He is passionate about using technology to create a positive environmental impact."
   },
   {
-    name: "Rohan Desai",
+    name: "Aman Sagar",
     role: "Head of Operations",
-    avatar: "https://i.pravatar.cc/150?u=rohan",
-    bio: "Rohan ensures the smooth operation of our partner farms and the transparent distribution of rewards to our investors."
+    avatar: "https://i.pravatar.cc/150?u=aman",
+    bio: "Aman ensures the smooth operation of our partner farms and the transparent distribution of rewards to our investors."
   },
 ];
 
