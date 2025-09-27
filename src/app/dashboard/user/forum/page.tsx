@@ -1,99 +1,92 @@
-"use client"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { MessageSquare, ThumbsUp, Search } from "lucide-react";
 
-import { useState } from 'react';
-import type { Farm } from '@/lib/types';
-import Image from 'next/image';
-import { placeholderImages as PlaceHolderImages } from '@/lib/placeholder-images.json';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Zap, Coins, Percent, Leaf, TrendingUp, Package, Calendar, User, Info } from 'lucide-react';
-import { Progress } from '../ui/progress';
-import { Button } from '../ui/button';
-import { PurchaseDialog } from './purchase-dialog';
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../ui/chart';
-import { Separator } from '../ui/separator';
+const forumPosts = [
+  {
+    id: 1,
+    author: "Rohan S.",
+    avatar: "RS",
+    title: "Question about Q2 earnings from Rajasthan Solar Park",
+    snippet: "Hey everyone, has anyone else noticed that the kWh output for June seems a bit lower than May? Just curious if this is expected seasonality or something else. Any insights from the farm managers would be great!",
+    likes: 12,
+    comments: 4,
+    time: "2h ago",
+  },
+  {
+    id: 2,
+    author: "Priya K.",
+    avatar: "PK",
+    title: "New Investment Strategy: Diversifying into smaller farms",
+    snippet: "I've been focusing on the big parks so far, but thinking of diversifying into some of the newer, smaller farms in Gujarat. The projected yield seems higher. What are your thoughts on this strategy?",
+    likes: 28,
+    comments: 15,
+    time: "1d ago",
+  },
+  {
+    id: 3,
+    author: "Amit G.",
+    avatar: "AG",
+    title: "Feature Request: Dark Mode on the Dashboard",
+    snippet: "Love the platform! Would be amazing to have a dark mode option for the dashboard. It would be easier on the eyes, especially for late-night portfolio checks. Who's with me?",
+    likes: 55,
+    comments: 22,
+    time: "3d ago",
+  },
+];
 
-export function FarmDetails({ farm }: { farm: Farm }) {
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const farmImage = PlaceHolderImages.find(p => p.id === farm.imageUrlId);
-  const tokensPercentage = (farm.availableTokens / farm.totalTokens) * 100;
-  const mockYield = (farm.capacityMw / 250).toFixed(1); 
-  const mockCarbonSaved = (farm.capacityMw * 1.5).toFixed(0);
-
+export default function ForumPage() {
   return (
-    <>
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <Card className="rounded-2xl shadow-lg overflow-hidden">
-             {farmImage && (
-              <div className="relative h-64 md:h-96 w-full">
-                <Image
-                    src={farmImage.imageUrl}
-                    alt={farmImage.description}
-                    fill
-                    className="object-cover"
-                    data-ai-hint={farmImage.imageHint}
-                  />
-              </div>
-            )}
-          </Card>
-           
-           <Card className="rounded-2xl shadow-lg">
-            <CardHeader>
-              <CardTitle className="font-headline">Project Details</CardTitle>
-            </CardHeader>
-             <CardContent className="space-y-6">
-                <div className="space-y-4 text-sm">
-                    <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><User className="w-4 h-4"/>Project Operator</span> <span className="font-semibold text-foreground">Solar Grid Inc.</span></div>
-                    <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Calendar className="w-4 h-4"/>Commission Date</span> <span className="font-semibold text-foreground">Jan 2022</span></div>
-                    <div className="space-y-2"><span className="flex items-center gap-2 text-muted-foreground"><Info className="w-4 h-4"/>Description</span> <p className="text-foreground/90">The {farm.name} is a state-of-the-art solar power facility located in {farm.location}. It utilizes advanced monocrystalline silicon panels to maximize energy generation and is a key contributor to the region's renewable energy goals.</p></div>
-                </div>
-              </CardContent>
-           </Card>
-        </div>
-        <div className="lg:col-span-1 space-y-8">
-            <Card className="rounded-2xl shadow-lg">
-              <CardHeader>
-                <CardTitle className="font-headline">Key Metrics</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Zap className="w-4 h-4"/>Capacity</span> <span className="font-semibold text-foreground">{farm.capacityMw} MW</span></div>
-                <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Coins className="w-4 h-4"/>Technology</span> <span className="font-semibold text-foreground">Monocrystalline</span></div>
-                <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Percent className="w-4 h-4"/>Est. Yield Rate</span> <span className="font-semibold text-foreground">{mockYield}% p.a.</span></div>
-                <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Leaf className="w-4 h-4"/>Est. Carbon Saved</span> <span className="font-semibold text-foreground">{mockCarbonSaved} tons/year</span></div>
-              </CardContent>
-            </Card>
-             <Card className="rounded-2xl shadow-lg">
-              <CardHeader>
-                <CardTitle className="font-headline">Token Details</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex justify-between items-center mb-4">
-                  <div className="text-3xl font-bold">₹{farm.pricePerToken.toLocaleString()}</div>
-                  <div className={`flex items-center text-sm font-semibold text-green-500`}>
-                    <TrendingUp className="w-4 h-4 mr-1"/>
-                    +2.5%
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                      <span>Tokens Available</span>
-                      <span>{farm.availableTokens.toLocaleString()} / {farm.totalTokens.toLocaleString()}</span>
-                  </div>
-                  <Progress value={tokensPercentage} className="h-2"/>
-                </div>
-
-                <div className="mt-6 space-y-3 text-sm">
-                   <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Package className="w-4 h-4"/>Total Supply</span> <span className="font-semibold text-foreground">{farm.totalTokens.toLocaleString()}</span></div>
-                </div>
-                
-                 <Button className="w-full mt-6" onClick={() => setDialogOpen(true)}>Buy Tokens</Button>
-              </CardContent>
-            </Card>
-        </div>
+    <div className="space-y-8">
+      <div>
+        <h1 className="font-headline text-3xl font-bold">Community Forum</h1>
+        <p className="text-muted-foreground">
+          Connect with other investors, ask questions, and share insights.
+        </p>
       </div>
-       <PurchaseDialog farm={farm} open={dialogOpen} onOpenChange={setDialogOpen} />
-    </>
+
+      <div className="flex gap-4">
+        <div className="relative flex-grow">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search discussions..." className="pl-10" />
+        </div>
+        <Button>New Post</Button>
+      </div>
+
+      <div className="space-y-6">
+        {forumPosts.map((post) => (
+          <Card key={post.id} className="rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <Avatar>
+                  <AvatarFallback>{post.avatar}</AvatarFallback>
+                </Avatar>
+                <div className="flex-grow">
+                  <h3 className="font-headline text-lg font-semibold">{post.title}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    by {post.author} &bull; {post.time}
+                  </p>
+                  <p className="mt-2 text-foreground/80 text-sm">
+                    {post.snippet}
+                  </p>
+                  <div className="mt-4 flex items-center gap-6 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <ThumbsUp className="h-4 w-4" />
+                      <span>{post.likes}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <MessageSquare className="h-4 w-4" />
+                      <span>{post.comments} Comments</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
   );
 }

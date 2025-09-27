@@ -1,26 +1,30 @@
-import { Achievements } from "@/components/dashboard/rewards/achievements";
-import { CarbonFootprint } from "@/components/dashboard/rewards/carbon-footprint";
-import { Leaderboard } from "@/components/dashboard/rewards/leaderboard";
-import { EnvironmentalImpactScore } from "@/components/dashboard/rewards/environmental-impact-score";
+import { StatCards } from "@/components/dashboard/earnings/stat-cards";
+import { HistoricalEarningsChart } from "@/components/dashboard/earnings/historical-earnings-chart";
+import { RecentPayouts } from "@/components/dashboard/earnings/recent-payouts";
+import { WithdrawCard } from "@/components/dashboard/earnings/withdraw-card";
+import { EarningsByFarm } from "@/components/dashboard/earnings/earnings-by-farm";
 
 export default function RewardsPage() {
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="font-headline text-3xl font-bold">Rewards & Impact</h1>
-                <p className="text-muted-foreground">Track your achievements and environmental contributions.</p>
+                <h1 className="font-headline text-3xl font-bold">Rewards & Earnings</h1>
+                <p className="text-muted-foreground">Manage your earnings and track your financial performance.</p>
             </div>
             
-            <div className="grid md:grid-cols-3 gap-8">
-                <div className="md:col-span-2 space-y-8">
-                    <Achievements />
-                    <Leaderboard />
+            <StatCards />
+
+            <div className="grid lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2">
+                    <HistoricalEarningsChart />
                 </div>
-                <div className="md:col-span-1 space-y-8">
-                    <CarbonFootprint />
-                    <EnvironmentalImpactScore />
+                <div className="space-y-8">
+                    <WithdrawCard />
+                    <EarningsByFarm />
                 </div>
             </div>
+
+            <RecentPayouts />
         </div>
     );
 }
