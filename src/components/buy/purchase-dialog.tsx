@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreditCard } from 'lucide-react';
+import { Card, CardContent } from '../ui/card';
 
 type PurchaseDialogProps = {
   farm: Farm;
