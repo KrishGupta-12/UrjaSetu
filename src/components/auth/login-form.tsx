@@ -36,6 +36,16 @@ export function LoginForm() {
     // TODO: Implement actual login logic
   }
 
+  const setDemoCredentials = (role: 'user' | 'admin') => {
+    if (role === 'user') {
+      form.setValue('email', 'user@example.com');
+      form.setValue('password', 'password123');
+    } else {
+      form.setValue('email', 'admin@example.com');
+      form.setValue('password', 'adminpassword');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Form {...form}>
@@ -71,6 +81,19 @@ export function LoginForm() {
           </Button>
         </form>
       </Form>
+
+      <div className="space-y-2">
+        <p className="text-center text-sm text-muted-foreground">For demonstration:</p>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" size="sm" onClick={() => setDemoCredentials('user')}>
+            Log in as User
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setDemoCredentials('admin')}>
+            Log in as Admin
+          </Button>
+        </div>
+      </div>
+
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <Separator />
