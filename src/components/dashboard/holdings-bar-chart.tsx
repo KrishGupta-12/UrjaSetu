@@ -7,8 +7,6 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
 } from "@/components/ui/chart"
 
 const chartConfig = {
@@ -27,7 +25,7 @@ const chartConfig = {
     label: "Gujarat Solar One",
     color: "hsl(var(--chart-3))",
   },
-}
+} satisfies Record<string, any>
 
 type HoldingsBarChartProps = {
     holdings: UserHolding[]
@@ -37,11 +35,11 @@ export function HoldingsBarChart({ holdings }: HoldingsBarChartProps) {
     const chartData = holdings.map(holding => ({
         name: holding.farmName,
         tokens: holding.tokens,
-        fill: `var(--color-${holding.farmName.replace(/ /g, '-')})`,
+        fill: chartConfig[holding.farmName]?.color || "hsl(var(--chart-4))",
     }));
 
     return (
-        <div className="h-[440px] w-full">
+        <div className="h-96 w-full">
             <ChartContainer config={chartConfig} className="w-full h-full">
                 <BarChart
                     accessibilityLayer
@@ -57,6 +55,7 @@ export function HoldingsBarChart({ holdings }: HoldingsBarChartProps) {
                         axisLine={false}
                         tickMargin={10}
                         width={150}
+                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     />
                     <XAxis dataKey="tokens" type="number" hide />
                     <ChartTooltip
