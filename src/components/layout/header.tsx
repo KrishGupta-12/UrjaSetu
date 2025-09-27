@@ -9,15 +9,15 @@ import { Skeleton } from '../ui/skeleton';
 
 const userNavLinks = [
   { href: '/buy', label: 'Buy Tokens' },
-  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/dashboard/user', label: 'Dashboard' },
   { href: '/about', label: 'About' },
 ];
 
 const adminNavLinks = [
-    { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/admin/farms", label: "Farms", icon: Landmark },
-    { href: "/admin/distribution", label: "Distribution", icon: CircuitBoard },
-    { href: "/admin/reports", label: "AI Reports", icon: FileText },
+    { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/dashboard/admin/farms", label: "Farms", icon: Landmark },
+    { href: "/dashboard/admin/distribution", label: "Distribution", icon: CircuitBoard },
+    { href: "/dashboard/admin/reports", label: "AI Reports", icon: FileText },
 ]
 
 export function Header() {
@@ -29,7 +29,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
-        <Link href={authState.role === 'admin' ? "/admin" : "/"} className="mr-8 flex items-center gap-2">
+        <Link href={authState.role === 'admin' ? "/dashboard/admin" : "/"} className="mr-8 flex items-center gap-2">
           <Sun className="h-6 w-6 text-primary" />
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
@@ -56,7 +56,7 @@ export function Header() {
                     href={link.href}
                     className={cn(
                         'transition-colors hover:text-primary flex items-center gap-2',
-                        (pathname === link.href || (pathname.startsWith(link.href) && link.href !== '/' && link.href !== '/admin')) ? 'text-primary' : 'text-muted-foreground'
+                        (pathname === link.href || (pathname.startsWith(link.href) && link.href !== '/' && link.href !== '/dashboard/admin')) ? 'text-primary' : 'text-muted-foreground'
                     )}
                   >
                     {authState.role === 'admin' && link.icon && <link.icon className="h-4 w-4"/>}

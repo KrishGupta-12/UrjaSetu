@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   if(userDoc) {
                       setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
                       if(pathname.startsWith('/login') || pathname.startsWith('/signup')) {
-                          router.push(userDoc.role === 'admin' ? '/admin' : '/dashboard');
+                          router.push(userDoc.role === 'admin' ? '/dashboard/admin' : '/dashboard/user');
                       }
                   }
                 } else {

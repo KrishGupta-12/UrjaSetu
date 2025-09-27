@@ -16,7 +16,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Redirect to /login if there's no session and the user tries to access a protected route
-    if (!session && (pathname.startsWith('/admin') || pathname.startsWith('/dashboard') || pathname.startsWith('/buy') || pathname.startsWith('/payment'))) {
+    if (!session && (pathname.startsWith('/dashboard') || pathname.startsWith('/buy') || pathname.startsWith('/payment'))) {
         return NextResponse.redirect(new URL('/login', request.url));
     }
  
@@ -39,17 +39,17 @@ export async function middleware(request: NextRequest) {
 
         // Redirect authenticated users from login/signup
         if (pathname.startsWith('/login') || pathname.startsWith('/signup')) {
-            return NextResponse.redirect(new URL(data.role === 'admin' ? '/admin' : '/dashboard', request.url));
+            return NextResponse.redirect(new URL(data.role === 'admin' ? '/dashboard/admin' : '/dashboard/user', request.url));
         }
         
         // Protect admin routes
-        if (pathname.startsWith('/admin') && data.role !== 'admin') {
-            return NextResponse.redirect(new URL('/dashboard', request.url));
+        if (pathname.startsWith('/dashboard/admin') && data.role !== 'admin') {
+            return NextResponse.redirect(new URL('/dashboard/user', request.url));
         }
 
         // Protect user routes
-        if ((pathname.startsWith('/dashboard') || pathname.startsWith('/buy') || pathname.startsWith('/payment')) && data.role !== 'user') {
-            return NextResponse.redirect(new URL('/admin', request.url));
+        if ((pathname.startsWith('/dashboard/user') || pathname.startsWith('/buy') || pathname.startsWith('/payment')) && data.role !== 'user') {
+            return NextResponse.redirect(new URL('/dashboard/admin', request.url));
         }
     }
  
@@ -58,5 +58,5 @@ export async function middleware(request: NextRequest) {
  
 //Add your protected routes
 export const config = {
-    matcher: ['/admin/:path*', '/dashboard/:path*', '/buy/:path*', '/payment/:path*', '/login', '/signup', '/api/auth/session'],
+    matcher: ['/dashboard/:path*', '/buy/:path*', '/payment/:path*', '/login', '/signup', '/api/auth/session'],
 }
