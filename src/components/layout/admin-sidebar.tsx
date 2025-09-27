@@ -46,7 +46,7 @@ export function AdminSidebarContent() {
                         <SidebarMenuItem key={item.href}>
                              <SidebarMenuButton
                                 asChild
-                                isActive={pathname.startsWith(item.href) && (item.href !== '/admin' || pathname === '/admin')}
+                                isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/admin')}
                                 tooltip={{ children: item.label }}
                             >
                                 <Link href={item.href}>
