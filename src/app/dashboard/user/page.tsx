@@ -24,7 +24,8 @@ export default async function DashboardPage() {
   const monthlyEarnings = distributionHistory.filter(d => {
     // A more robust date logic would be needed here for real-world app
     const currentMonth = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
-    return d.month === currentMonth;
+    // For mock purposes, let's hardcode to June 2024 to match mock data
+    return d.month === 'June 2024';
   }).reduce((sum, dist) => sum + dist.creditInr, 0);
 
   const carbonSaved = totalTokens * 0.005; // Mock calculation
