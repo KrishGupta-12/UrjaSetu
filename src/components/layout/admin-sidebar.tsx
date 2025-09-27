@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
-import { cn } from "@/lib/utils";
 import {
   SidebarHeader,
   SidebarContent,
@@ -18,15 +17,17 @@ import {
   Sun,
   Home,
   CircuitBoard,
-  FileText
+  FileText,
+  Activity,
 } from "lucide-react";
 
 const menuItems = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/farms", label: "Farm Management", icon: Landmark },
-  { href: "/admin/distribution", label: "Manual Distribution", icon: CircuitBoard },
-  { href: "/admin/reports", label: "AI Reports", icon: FileText },
-  { href: "/admin/users", label: "User Management", icon: Users },
+  { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/admin/farms", label: "Farm Management", icon: Landmark },
+  { href: "/dashboard/admin/distribution", label: "Distribution", icon: CircuitBoard },
+  { href: "/dashboard/admin/reports", label: "AI Reports", icon: FileText },
+  { href: "/dashboard/admin/users", label: "User Management", icon: Users },
+  { href: "/dashboard/admin/monitoring", label: "Real-Time Monitoring", icon: Activity },
 ];
 
 export function AdminSidebarContent() {
@@ -35,7 +36,7 @@ export function AdminSidebarContent() {
     return (
         <>
             <SidebarHeader>
-                <Link href="/admin" className="flex items-center gap-2">
+                <Link href="/dashboard/admin" className="flex items-center gap-2">
                     <Sun className="w-6 h-6 text-primary" />
                     <span className="font-headline text-lg font-bold">UrjaSetu Admin</span>
                 </Link>
@@ -46,7 +47,7 @@ export function AdminSidebarContent() {
                         <SidebarMenuItem key={item.href}>
                              <SidebarMenuButton
                                 asChild
-                                isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/admin')}
+                                isActive={pathname === item.href || (pathname.startsWith(item.href) && item.href !== '/dashboard/admin')}
                                 tooltip={{ children: item.label }}
                             >
                                 <Link href={item.href}>
