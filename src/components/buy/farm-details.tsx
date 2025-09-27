@@ -11,6 +11,7 @@ import { Button } from '../ui/button';
 import { PurchaseDialog } from './purchase-dialog';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../ui/chart';
+import { Separator } from '../ui/separator';
 
 const chartData = [
   { month: "Jan", output: 186 },
@@ -52,39 +53,41 @@ export function FarmDetails({ farm }: { farm: Farm }) {
               </div>
             )}
           </Card>
+           
            <Card className="rounded-2xl shadow-lg">
             <CardHeader>
-              <CardTitle className="font-headline">Project Details</CardTitle>
+              <CardTitle className="font-headline">Project Details & Performance</CardTitle>
             </CardHeader>
-             <CardContent className="space-y-4 text-sm">
-                <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><User className="w-4 h-4"/>Project Operator</span> <span className="font-semibold text-foreground">Solar Grid Inc.</span></div>
-                <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Calendar className="w-4 h-4"/>Commission Date</span> <span className="font-semibold text-foreground">Jan 2022</span></div>
-                <div className="space-y-2"><span className="flex items-center gap-2 text-muted-foreground"><Info className="w-4 h-4"/>Description</span> <p className="text-foreground/90">The {farm.name} is a state-of-the-art solar power facility located in {farm.location}. It utilizes advanced monocrystalline silicon panels to maximize energy generation and is a key contributor to the region's renewable energy goals.</p></div>
+             <CardContent className="space-y-6">
+                <div className="space-y-4 text-sm">
+                    <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><User className="w-4 h-4"/>Project Operator</span> <span className="font-semibold text-foreground">Solar Grid Inc.</span></div>
+                    <div className="flex justify-between items-center"><span className="flex items-center gap-2 text-muted-foreground"><Calendar className="w-4 h-4"/>Commission Date</span> <span className="font-semibold text-foreground">Jan 2022</span></div>
+                    <div className="space-y-2"><span className="flex items-center gap-2 text-muted-foreground"><Info className="w-4 h-4"/>Description</span> <p className="text-foreground/90">The {farm.name} is a state-of-the-art solar power facility located in {farm.location}. It utilizes advanced monocrystalline silicon panels to maximize energy generation and is a key contributor to the region's renewable energy goals.</p></div>
+                </div>
+
+                <Separator />
+
+                <div>
+                    <h4 className="font-semibold mb-4 text-center">Historical Performance (MWh)</h4>
+                    <div className="h-80 w-full">
+                        <ChartContainer config={chartConfig}>
+                        <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                            <YAxis tickLine={false} axisLine={false} tickMargin={8} />
+                            <ChartTooltip content={<ChartTooltipContent />} />
+                            <defs>
+                            <linearGradient id="fillOutput" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="var(--color-output)" stopOpacity={0.8} />
+                                <stop offset="95%" stopColor="var(--color-output)" stopOpacity={0.1} />
+                            </linearGradient>
+                            </defs>
+                            <Area dataKey="output" type="natural" fill="url(#fillOutput)" stroke="var(--color-output)" />
+                        </AreaChart>
+                        </ChartContainer>
+                    </div>
+                </div>
               </CardContent>
-           </Card>
-           <Card className="rounded-2xl shadow-lg">
-            <CardHeader>
-              <CardTitle className="font-headline">Historical Performance</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-80 w-full">
-                <ChartContainer config={chartConfig}>
-                  <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis tickLine={false} axisLine={false} tickMargin={8} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <defs>
-                      <linearGradient id="fillOutput" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--color-output)" stopOpacity={0.8} />
-                        <stop offset="95%" stopColor="var(--color-output)" stopOpacity={0.1} />
-                      </linearGradient>
-                    </defs>
-                    <Area dataKey="output" type="natural" fill="url(#fillOutput)" stroke="var(--color-output)" />
-                  </AreaChart>
-                </ChartContainer>
-              </div>
-            </CardContent>
            </Card>
         </div>
         <div className="lg:col-span-1 space-y-8">
