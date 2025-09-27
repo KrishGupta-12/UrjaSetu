@@ -31,7 +31,6 @@ const userNavLinks = [
     { href: '/dashboard/user/analytics', label: 'Analytics', icon: BarChart2 },
     { href: '/dashboard/user/rewards', label: 'Rewards', icon: Award },
     { href: '/dashboard/user/notifications', label: 'Notifications', icon: Bell },
-    { href: '/dashboard/user/forum', label: 'Community', icon: MessageSquare },
 ];
 
 const adminDashboardLinks = [
