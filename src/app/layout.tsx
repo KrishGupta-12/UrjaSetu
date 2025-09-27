@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import Chatbot from '@/components/chatbot/chatbot';
+import { AuthProvider } from '@/context/auth-context';
 
 export default function RootLayout({
   children,
@@ -25,13 +26,15 @@ export default function RootLayout({
         <title>UrjaSetu - Invest in Solar</title>
       </head>
       <body className="font-body antialiased">
-        <div className="flex flex-col min-h-screen bg-background">
-            {showHeader && <Header />}
-            <main className="flex-grow">{children}</main>
-            <Footer />
-        </div>
-        <Chatbot />
-        <Toaster />
+        <AuthProvider>
+            <div className="flex flex-col min-h-screen bg-background">
+                {showHeader && <Header />}
+                <main className="flex-grow">{children}</main>
+                <Footer />
+            </div>
+            <Chatbot />
+            <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );

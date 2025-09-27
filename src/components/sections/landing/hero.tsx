@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { placeholderImages as PlaceHolderImages } from '@/lib/placeholder-images.json';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 
-const heroImage = PlaceHolderImages.find(p => p.id === 'hero-solar-panels');
+const heroImage = placeholderImages.find(p => p.id === 'hero-solar-panels');
 
 export function Hero() {
   return (
@@ -29,7 +29,7 @@ export function Hero() {
         </p>
         <div className="mt-8 flex justify-center gap-4">
           <Button size="lg" asChild variant="secondary">
-            <Link href="/buy">Get Started</Link>
+            <Link href="/login">Get Started</Link>
           </Button>
           <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white hover:text-primary">
             Learn More
