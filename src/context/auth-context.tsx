@@ -52,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 });
                 
                 if (response.ok) {
-                  const { role } = await response.json();
                   let userDoc = await getUser(firebaseUser.uid);
                   
                   if (!userDoc) { // New user via Google Sign In or first time login after manual creation
