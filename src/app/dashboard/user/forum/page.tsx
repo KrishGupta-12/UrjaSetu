@@ -3,8 +3,8 @@ import { MessageSquare } from "lucide-react";
 
 export default function ForumPage() {
   return (
-    <div className="container py-12">
-      <div className="text-center mb-12">
+    <div className="space-y-12">
+      <div className="text-center">
         <h1 className="font-headline text-3xl md:text-4xl font-bold">Community Forum</h1>
         <p className="mt-2 text-lg text-muted-foreground max-w-2xl mx-auto">
           Discuss sustainability, solar initiatives, and the future of energy with fellow investors.

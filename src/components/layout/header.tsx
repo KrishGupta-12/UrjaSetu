@@ -13,6 +13,7 @@ import {
   FileText,
   Users,
   Activity,
+  Home,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
@@ -21,16 +22,16 @@ import { useAuth } from '@/context/auth-context';
 import { Skeleton } from '../ui/skeleton';
 
 const mainNavLinks = [
-  { href: '/buy', label: 'Marketplace', icon: ShoppingCart },
-  { href: '/forum', label: 'Community', icon: MessageSquare },
   { href: '/about', label: 'About' },
 ];
 
-const userDashboardLinks = [
-  { href: '/dashboard/user', label: 'Overview', icon: LayoutDashboard },
-  { href: '/dashboard/user/analytics', label: 'Analytics', icon: BarChart2 },
-  { href: '/dashboard/user/rewards', label: 'Rewards', icon: Award },
-  { href: '/dashboard/user/notifications', label: 'Notifications', icon: Bell },
+const userNavLinks = [
+    { href: '/dashboard/user', label: 'Overview', icon: LayoutDashboard },
+    { href: '/dashboard/user/buy', label: 'Marketplace', icon: ShoppingCart },
+    { href: '/dashboard/user/analytics', label: 'Analytics', icon: BarChart2 },
+    { href: '/dashboard/user/rewards', label: 'Rewards', icon: Award },
+    { href: '/dashboard/user/notifications', label: 'Notifications', icon: Bell },
+    { href: '/dashboard/user/forum', label: 'Community', icon: MessageSquare },
 ];
 
 const adminDashboardLinks = [
@@ -53,7 +54,7 @@ export function Header() {
   let navLinks = mainNavLinks;
   if (authState.isAuthenticated) {
     if (isUserDashboard) {
-        navLinks = [...userDashboardLinks, ...mainNavLinks.filter(l => l.href !== '/about')];
+        navLinks = userNavLinks;
     } else if (isAdminDashboard) {
         navLinks = adminDashboardLinks;
     }
@@ -63,7 +64,7 @@ export function Header() {
   return (
     <header className={cn("sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60")}>
       <div className="container flex h-16 items-center">
-        <Link href="/" className="mr-8 flex items-center gap-2">
+        <Link href={isUserDashboard ? "/dashboard/user" : isAdminDashboard ? "/dashboard/admin" : "/"} className="mr-8 flex items-center gap-2">
           <Sun className="h-6 w-6 text-primary" />
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
@@ -82,6 +83,15 @@ export function Header() {
                 {link.label}
               </Link>
           ))}
+          {(isUserDashboard || isAdminDashboard) && (
+             <Link
+                href="/"
+                className='transition-colors hover:text-primary flex items-center gap-2 text-muted-foreground'
+              >
+                <Home className="h-4 w-4" />
+                Back to Site
+              </Link>
+          )}
         </nav>
 
 
