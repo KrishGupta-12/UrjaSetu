@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { Holding } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { placeholderImages as PlaceHolderImages } from '@/lib/placeholder-images.json';
 import { MapPin } from 'lucide-react';
 
 type FarmCardProps = {

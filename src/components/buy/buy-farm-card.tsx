@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import type { Farm } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { placeholderImages as PlaceHolderImages } from '@/lib/placeholder-images.json';
 import { MapPin, Zap, Coins, Package } from 'lucide-react';
 import { Button } from '../ui/button';
 import { PurchaseDialog } from './purchase-dialog';

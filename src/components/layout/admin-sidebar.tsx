@@ -15,7 +15,7 @@ import {
   LayoutDashboard,
   Landmark,
   Users,
-  SolarPanel,
+  Sun,
   Home,
   CircuitBoard,
   FileText
@@ -36,7 +36,7 @@ export function AdminSidebarContent() {
         <>
             <SidebarHeader>
                 <Link href="/admin" className="flex items-center gap-2">
-                    <SolarPanel className="w-6 h-6 text-primary" />
+                    <Sun className="w-6 h-6 text-primary" />
                     <span className="font-headline text-lg font-bold">UrjaSetu Admin</span>
                 </Link>
             </SidebarHeader>

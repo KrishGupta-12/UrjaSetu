@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SolarPanel } from 'lucide-react';
+import { Sun } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -7,7 +7,7 @@ export function Footer() {
       <div className="container py-12">
         <div className="flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex items-center gap-2">
-            <SolarPanel className="h-6 w-6 text-primary" />
+            <Sun className="h-6 w-6 text-primary" />
             <span className="font-headline text-xl font-bold">UrjaSetu</span>
           </div>
           <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
