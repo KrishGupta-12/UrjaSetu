@@ -21,11 +21,11 @@ const features = [
 
 export function Features() {
   return (
-    <section id="how-it-works" className="container py-20 sm:py-28 scroll-mt-20">
+    <section id="features" className="container py-20 sm:py-28 scroll-mt-20">
       <div className="text-center mb-12">
-        <h2 className="font-headline text-3xl md:text-4xl font-bold">How UrjaSetu Works</h2>
+        <h2 className="font-headline text-3xl md:text-4xl font-bold">A Simple, Powerful Way to Participate</h2>
         <p className="mt-2 text-lg text-muted-foreground max-w-2xl mx-auto">
-          A simple, powerful way to participate in the renewable energy revolution.
+          Invest in solar, earn rewards, and trade on an open market.
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

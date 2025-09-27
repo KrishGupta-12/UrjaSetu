@@ -1,5 +1,4 @@
 import { Hero } from '@/components/sections/landing/hero';
-import { Features } from '@/components/sections/landing/features';
 import { HowItWorks } from '@/components/sections/landing/how-it-works';
 import { Testimonials } from '@/components/sections/landing/testimonials';
 import { DetailedFeatures } from '@/components/sections/landing/detailed-features';
@@ -10,7 +9,6 @@ export default function Home() {
   return (
     <div>
       <Hero />
-      <Features />
       <HowItWorks />
       <DetailedFeatures />
       <Testimonials />
