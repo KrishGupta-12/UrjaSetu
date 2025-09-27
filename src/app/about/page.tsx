@@ -35,18 +35,6 @@ export default function AboutPage() {
                 </p>
             </section>
 
-            <section className="container pb-20">
-                 <div className="relative w-full h-[400px] rounded-2xl overflow-hidden shadow-xl">
-                    <Image
-                        src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx0ZWFtJTIwY29sbGFib3JhdGlvbnxlbnwwfHx8fDE3NTg5NzQwNjV8MA&ixlib=rb-4.1.0&q=80&w=1080"
-                        alt="UrjaSetu Team collaborating"
-                        fill
-                        className="object-cover"
-                        data-ai-hint="team collaboration"
-                    />
-                 </div>
-            </section>
-
             <section className="bg-muted py-20">
                 <div className="container grid md:grid-cols-2 gap-12 items-center">
                     <div>
