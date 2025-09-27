@@ -27,7 +27,7 @@ type AuthContextType = {
     authState: AuthState;
     loading: boolean;
     login: (email: string, password: string) => Promise<FirebaseUser>;
-    signup: (email: string, password: string, name: string) => Promise<FirebaseUser>;
+    signup: (email: string, password: string, name: string, role: 'user' | 'admin') => Promise<FirebaseUser>;
     logout: () => Promise<void>;
     loginWithGoogle: () => Promise<FirebaseUser>;
 };
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         uid: firebaseUser.uid,
                         email: firebaseUser.email!,
                         name: firebaseUser.displayName!,
-                        role: 'user',
+                        role: 'user', // Google sign-in defaults to user
                     };
                     await createUser(newUser);
                     setAuthState({ isAuthenticated: true, user: newUser, role: 'user' });
@@ -76,14 +76,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return userCredential.user;
     };
 
-    const signup = async (email: string, password: string, name: string) => {
+    const signup = async (email: string, password: string, name: string, role: 'user' | 'admin') => {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
         const newUser: User = {
             uid: firebaseUser.uid,
             email: firebaseUser.email!,
             name: name,
-            role: 'user',
+            role: role,
         };
         await createUser(newUser);
         // Auth state will be updated by onAuthStateChanged
@@ -93,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const loginWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
-        // onAuthStateChanged will handle the rest
+        // onAuthStateChanged will handle the rest, defaulting to 'user' role for new sign-ups
         return result.user;
     }
 
