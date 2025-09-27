@@ -1,8 +1,12 @@
 "use server";
 
-import { db } from "@/lib/firebase";
-import { doc, setDoc, getDoc, collection, getDocs, writeBatch, query, where } from "firebase/firestore";
-import type { User, UserHolding, Distribution, Farm } from "@/lib/types";
+import { db } from "@/lib/firebase-admin";
+import { doc, setDoc, getDoc, collection, getDocs } from "firebase/firestore";
+import type { User, UserHolding, Distribution } from "@/lib/types";
+
+if (!db) {
+  throw new Error("Firestore is not initialized.");
+}
 
 export async function createUser(user: User): Promise<void> {
     const userRef = doc(db, "users", user.uid);
