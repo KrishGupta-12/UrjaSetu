@@ -7,13 +7,13 @@ import {
   Award,
   Bell,
   ShoppingCart,
-  MessageSquare,
   Landmark,
   CircuitBoard,
   FileText,
   Users,
   Activity,
   Home,
+  ArrowRightLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
@@ -28,6 +28,7 @@ const mainNavLinks = [
 const userNavLinks = [
     { href: '/dashboard/user', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/user/buy', label: 'Marketplace', icon: ShoppingCart },
+    { href: '/dashboard/user/transactions', label: 'Transactions', icon: ArrowRightLeft },
     { href: '/dashboard/user/analytics', label: 'Analytics', icon: BarChart2 },
     { href: '/dashboard/user/rewards', label: 'Rewards', icon: Award },
     { href: '/dashboard/user/notifications', label: 'Notifications', icon: Bell },

@@ -1,6 +1,6 @@
 "use server";
 
-import type { User, UserHolding, Distribution } from "@/lib/types";
+import type { User, UserHolding, Distribution, Transaction } from "@/lib/types";
 
 const mockUsers: User[] = [
     { uid: 'mock-user-uid', email: 'user@example.com', name: 'Mock User', role: 'user' },
@@ -32,6 +32,14 @@ const mockDistributions: Distribution[] = [
     { id: 'dist3', month: 'May 2024', farmName: 'Rajasthan Solar Park', kwhDistributed: 115.0, creditInr: 460.00, status: 'Completed' },
 ];
 
+const mockTransactions: Transaction[] = [
+    { id: 'txn1', date: '2024-07-10', type: 'Purchase', farmName: 'Rajasthan Solar Park', tokens: 50, pricePerToken: 5500, totalAmount: 275000, status: 'Completed' },
+    { id: 'txn2', date: '2024-07-05', type: 'Purchase', farmName: 'Karnataka PV Project', tokens: 20, pricePerToken: 5200, totalAmount: 104000, status: 'Completed' },
+    { id: 'txn3', date: '2024-06-20', type: 'Purchase', farmName: 'Rajasthan Solar Park', tokens: 100, pricePerToken: 5450, totalAmount: 545000, status: 'Completed' },
+    { id: 'txn4', date: '2024-06-15', type: 'Purchase', farmName: 'Gujarat Solar One', tokens: 30, pricePerToken: 4800, totalAmount: 144000, status: 'Failed' },
+    { id: 'txn5', date: '2024-06-01', type: 'Purchase', farmName: 'Karnataka PV Project', tokens: 30, pricePerToken: 5100, totalAmount: 153000, status: 'Completed' },
+];
+
 export async function getAllUsers(): Promise<User[]> {
     return Promise.resolve(mockUsers);
 }
@@ -42,4 +50,8 @@ export async function getUserHoldings(uid: string): Promise<UserHolding[]> {
 
 export async function getDistributionHistory(uid: string): Promise<Distribution[]> {
     return Promise.resolve(mockDistributions);
+}
+
+export async function getTransactionHistory(uid: string): Promise<Transaction[]> {
+    return Promise.resolve(mockTransactions);
 }

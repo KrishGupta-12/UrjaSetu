@@ -33,3 +33,14 @@ export type User = {
     email: string;
     role: 'user' | 'admin';
 };
+
+export type Transaction = {
+  id: string;
+  date: string;
+  type: 'Purchase' | 'Sale';
+  farmName: string;
+  tokens: number;
+  pricePerToken: number;
+  totalAmount: number;
+  status: 'Completed' | 'Pending' | 'Failed';
+};
