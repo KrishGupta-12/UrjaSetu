@@ -1,3 +1,4 @@
+
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
@@ -43,9 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            setLoading(true);
             if (firebaseUser) {
                 const idToken = await firebaseUser.getIdToken();
                 
+                // First, try to create a server session
                 const res = await fetch('/api/auth/session', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -55,28 +58,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 if(res.ok) {
                     let userDoc = await getUser(firebaseUser.uid);
                     
+                    // Handle new users from Google sign-in
                     if (!userDoc) { 
                         const newUser: User = {
                           uid: firebaseUser.uid,
                           email: firebaseUser.email!,
                           name: firebaseUser.displayName || firebaseUser.email!.split('@')[0],
-                          role: 'user', 
+                          role: 'user', // Default role for Google Sign-in
                         };
                         await createUser(newUser);
-                        userDoc = await getUser(firebaseUser.uid);
+                        userDoc = newUser; // Use the newly created user object
                     }
 
                     if(userDoc) {
-                        const newAuthState = { isAuthenticated: true, user: userDoc, role: userDoc.role };
-                        setAuthState(newAuthState);
-                        
-                        const targetPath = newAuthState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
-                        router.push(targetPath);
+                        setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
                     }
+                } else {
+                    // Session creation failed, so log out
+                    await signOut(auth);
+                    setAuthState({ isAuthenticated: false, user: null, role: null });
                 }
 
             } else {
-                await fetch('/api/auth/session', { method: 'DELETE' });
                 setAuthState({ isAuthenticated: false, user: null, role: null });
             }
             setLoading(false);
@@ -85,10 +88,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    useEffect(() => {
+        if (!loading && authState.isAuthenticated) {
+            const publicRoutes = ['/login', '/signup'];
+            if (publicRoutes.includes(pathname)) {
+                 const targetPath = authState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
+                 router.push(targetPath);
+            }
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [authState, loading, pathname]);
     
     const login = async (email: string, password: string) => {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        // onAuthStateChanged will handle the rest
+        // onAuthStateChanged will handle state update and redirect
         return userCredential.user;
     };
 
@@ -102,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             role: role,
         };
         await createUser(newUser);
-        // Auth state will be updated by onAuthStateChanged
+        // onAuthStateChanged will handle state update and redirect
         return firebaseUser;
     };
 
@@ -117,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(true);
         await signOut(auth);
         await fetch('/api/auth/session', { method: 'DELETE' });
-        setAuthState({ isAuthenticated: false, user: null, role: null });
+        // State will be updated by onAuthStateChanged
         toast({title: 'Logged Out', description: 'You have been successfully logged out.'});
         router.push('/login');
         setLoading(false);
