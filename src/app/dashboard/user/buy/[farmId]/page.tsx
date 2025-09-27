@@ -18,6 +18,7 @@ export default async function FarmDetailsPage({ params }: { params: { farmId: st
         <Button asChild variant="outline" size="icon">
           <Link href="/dashboard/user/buy">
             <ChevronLeft className="h-4 w-4" />
+            <span className="sr-only">Back to Marketplace</span>
           </Link>
         </Button>
         <div>
