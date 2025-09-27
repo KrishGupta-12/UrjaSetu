@@ -3,19 +3,24 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { auth } from '@/lib/firebase';
-import { 
-    onAuthStateChanged,
-    signOut,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    GoogleAuthProvider,
-    signInWithPopup,
-} from 'firebase/auth';
 import type { User } from '@/lib/types';
-import { createUser, getUser } from '@/services/userService';
 import { useToast } from '@/hooks/use-toast';
 
+// Mock users for demonstration
+const MOCK_USERS: { [email: string]: User } = {
+  'user@example.com': {
+    uid: 'mock-user-uid',
+    email: 'user@example.com',
+    name: 'Mock User',
+    role: 'user',
+  },
+  'admin@example.com': {
+    uid: 'mock-admin-uid',
+    email: 'admin@example.com',
+    name: 'Mock Admin',
+    role: 'admin',
+  },
+};
 
 type AuthState = {
     isAuthenticated: boolean;
@@ -42,62 +47,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { toast } = useToast();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-            setLoading(true);
-            if (firebaseUser) {
-                const idToken = await firebaseUser.getIdToken();
-                
-                const res = await fetch('/api/auth/session', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ idToken }),
-                });
-
-                if(res.ok) {
-                    let userDoc = await getUser(firebaseUser.uid);
-                    
-                    if (!userDoc) { 
-                        const newUser: User = {
-                          uid: firebaseUser.uid,
-                          email: firebaseUser.email!,
-                          name: firebaseUser.displayName || firebaseUser.email!.split('@')[0],
-                          role: 'user', // Default role for Google Sign-in
-                        };
-                        await createUser(newUser);
-                        userDoc = newUser;
-                    }
-
-                    if(userDoc) {
-                        setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
-                    }
-                } else {
-                    await signOut(auth);
-                    setAuthState({ isAuthenticated: false, user: null, role: null });
-                }
-
-            } else {
-                setAuthState({ isAuthenticated: false, user: null, role: null });
+        // In a mock setup, we just check for a flag in localStorage
+        try {
+            const storedUser = localStorage.getItem('mockUser');
+            if (storedUser) {
+                const user: User = JSON.parse(storedUser);
+                setAuthState({ isAuthenticated: true, user, role: user.role });
             }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        } catch (error) {
+            console.error("Failed to parse mock user from localStorage", error);
+        }
+        setLoading(false);
     }, []);
 
     useEffect(() => {
         if (!loading && authState.isAuthenticated) {
             const targetPath = authState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
             
-            // Redirect from public pages if logged in
             if (['/login', '/signup'].includes(pathname)) {
-                router.push(targetPath);
-            }
-            // Redirect from wrong dashboard
-            else if (authState.role === 'admin' && !pathname.startsWith('/dashboard/admin')) {
-                // allow admins on main site
-                if (pathname.startsWith('/dashboard/user')) router.push(targetPath);
-            } else if (authState.role === 'user' && pathname.startsWith('/dashboard/admin')) {
                 router.push(targetPath);
             }
         }
@@ -105,40 +72,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [authState.isAuthenticated, authState.role, pathname, loading]);
     
     const login = async (email: string, password: string) => {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        const user = await getUser(userCredential.user.uid);
-        if (!user) {
-            throw new Error("User data not found.");
+        setLoading(true);
+        // Mock password check
+        if (password !== 'password123') {
+             setLoading(false);
+            throw new Error("Invalid credentials. Hint: use password 'password123'");
         }
-        // The onAuthStateChanged listener will handle the global state update.
-        // We return the role to the form for immediate redirection.
-        return user.role;
+
+        const user = MOCK_USERS[email];
+        if (user) {
+            setAuthState({ isAuthenticated: true, user, role: user.role });
+            localStorage.setItem('mockUser', JSON.stringify(user));
+            setLoading(false);
+            return user.role;
+        } else {
+            setLoading(false);
+            throw new Error("User not found. Try 'user@example.com' or 'admin@example.com'.");
+        }
     };
 
     const signup = async (email: string, password: string, name: string, role: 'user' | 'admin') => {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const firebaseUser = userCredential.user;
-        const newUser: User = {
-            uid: firebaseUser.uid,
-            email: firebaseUser.email!,
-            name: name,
-            role: role,
-        };
-        await createUser(newUser);
-        // onAuthStateChanged will handle state update and redirect
+        toast({
+            title: "Signup Disabled",
+            description: "Signup is disabled in mock mode.",
+            variant: "destructive"
+        });
+        throw new Error("Signup is disabled in mock mode.");
     };
 
     const loginWithGoogle = async () => {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        // onAuthStateChanged will handle the rest
+        toast({
+            title: "Google Login Disabled",
+            description: "Google login is disabled in mock mode.",
+            variant: "destructive"
+        });
+        throw new Error("Google Login is disabled in mock mode.");
     }
 
     const logout = async () => {
         setLoading(true);
-        await signOut(auth);
-        await fetch('/api/auth/session', { method: 'DELETE' });
         setAuthState({ isAuthenticated: false, user: null, role: null });
+        localStorage.removeItem('mockUser');
         toast({title: 'Logged Out', description: 'You have been successfully logged out.'});
         router.push('/login');
         setLoading(false);

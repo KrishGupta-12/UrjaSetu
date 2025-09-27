@@ -1,62 +1,13 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
  
+// Middleware is temporarily disabled to allow for mock authentication.
+// The logic will be restored when live Firebase authentication is re-enabled.
 export async function middleware(request: NextRequest) {
-    const session = request.cookies.get('session');
-    const { pathname } = request.nextUrl;
-
-    // Exclude API routes from middleware processing
-    if (pathname.startsWith('/api')) {
-        return NextResponse.next();
-    }
-
-    // Allow access to login/signup pages even without a session
-    if (!session && (pathname.startsWith('/login') || pathname.startsWith('/signup'))) {
-        return NextResponse.next();
-    }
-
-    // Redirect to /login if there's no session and the user tries to access a protected route
-    if (!session && (pathname.startsWith('/dashboard') || pathname.startsWith('/buy') || pathname.startsWith('/payment'))) {
-        return NextResponse.redirect(new URL('/login', request.url));
-    }
- 
-    // If there is a session, validate it
-    if(session) {
-        const responseAPI = await fetch(`${request.nextUrl.origin}/api/auth/session`, {
-            headers: {
-                Cookie: `session=${session?.value}`,
-            },
-        });
-
-        const data = await responseAPI.json();
-    
-        // If the session is invalid, redirect to /login and clear the cookie
-        if (responseAPI.status !== 200) {
-            const response = NextResponse.redirect(new URL('/login', request.url));
-            response.cookies.delete('session');
-            return response;
-        }
-
-        // Redirect authenticated users from login/signup
-        if (pathname.startsWith('/login') || pathname.startsWith('/signup')) {
-            return NextResponse.redirect(new URL(data.role === 'admin' ? '/dashboard/admin' : '/dashboard/user', request.url));
-        }
-        
-        // Protect admin routes
-        if (pathname.startsWith('/dashboard/admin') && data.role !== 'admin') {
-            return NextResponse.redirect(new URL('/dashboard/user', request.url));
-        }
-
-        // Protect user routes
-        if ((pathname.startsWith('/dashboard/user') || pathname.startsWith('/buy') || pathname.startsWith('/payment')) && data.role !== 'user') {
-            return NextResponse.redirect(new URL('/dashboard/admin', request.url));
-        }
-    }
- 
     return NextResponse.next();
 }
  
-//Add your protected routes
+// No paths are matched, effectively disabling the middleware.
 export const config = {
-    matcher: ['/dashboard/:path*', '/buy/:path*', '/payment/:path*', '/login', '/signup', '/api/auth/session'],
+    matcher: [],
 }
