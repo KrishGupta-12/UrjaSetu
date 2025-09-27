@@ -31,7 +31,7 @@ export function PaymentOptions({ userId, farmId, tokens }: PaymentOptionsProps) 
                     description: "Your tokens have been added to your portfolio.",
                 });
 
-                router.push('/dashboard');
+                router.push('/dashboard/user');
 
             } catch (error: any) {
                 console.error(error);

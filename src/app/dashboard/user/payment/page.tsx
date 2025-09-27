@@ -18,7 +18,7 @@ export default async function PaymentPage({
   const tokens = searchParams?.tokens ? parseInt(searchParams.tokens as string) : 1;
   
   if(!farmId || !tokens) {
-    redirect('/buy');
+    redirect('/dashboard/user/buy');
   }
 
   const farm = await getFarmById(farmId);

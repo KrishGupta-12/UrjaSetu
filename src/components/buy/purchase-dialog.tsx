@@ -27,7 +27,7 @@ export function PurchaseDialog({ farm, open, onOpenChange }: PurchaseDialogProps
   const totalCost = tokenAmount * farm.pricePerToken;
 
   const handleProceedToPayment = () => {
-    router.push(`/payment?farmId=${farm.id}&tokens=${tokenAmount}`);
+    router.push(`/dashboard/user/payment?farmId=${farm.id}&tokens=${tokenAmount}`);
     onOpenChange(false);
   }
 
