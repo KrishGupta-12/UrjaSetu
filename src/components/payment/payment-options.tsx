@@ -6,16 +6,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { CreditCard, Landmark } from 'lucide-react';
-import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
-const UpiIcon = ({src, alt}: {src: string, alt: string}) => (
-    <Image src={src} alt={alt} width={64} height={24} className="h-6 object-contain" unoptimized />
-);
 
 export function PaymentOptions() {
-    const [selectedOption, setSelectedOption] = useState('gpay');
+    const [selectedOption, setSelectedOption] = useState('card');
     const { toast } = useToast();
     const router = useRouter();
 
@@ -38,16 +34,6 @@ export function PaymentOptions() {
             </CardHeader>
             <CardContent>
                 <RadioGroup value={selectedOption} onValueChange={setSelectedOption} className="space-y-4">
-                    <Label className="flex items-center gap-4 rounded-lg border p-4 cursor-pointer hover:bg-muted/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/50">
-                        <RadioGroupItem value="gpay" id="gpay" />
-                        <UpiIcon src="https://www.vectorlogo.zone/logos/googlepay/googlepay-ar21.svg" alt="Google Pay" />
-                        <span className="flex-grow font-medium">Google Pay</span>
-                    </Label>
-                    <Label className="flex items-center gap-4 rounded-lg border p-4 cursor-pointer hover:bg-muted/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/50">
-                        <RadioGroupItem value="paytm" id="paytm" />
-                        <UpiIcon src="https://www.vectorlogo.zone/logos/paytm/paytm-ar21.svg" alt="Paytm" />
-                        <span className="flex-grow font-medium">Paytm</span>
-                    </Label>
                      <Label className="flex items-center gap-4 rounded-lg border p-4 cursor-pointer hover:bg-muted/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/50">
                         <RadioGroupItem value="card" id="card" />
                         <CreditCard className="w-6 h-6 text-muted-foreground" />
