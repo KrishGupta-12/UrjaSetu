@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
-  { href: '/', label: 'Home' },
   { href: '/buy', label: 'Buy Tokens' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/about', label: 'About' },
@@ -15,6 +14,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
+  const isLandingPage = pathname === '/';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -24,13 +24,25 @@ export function Header() {
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          {!isLandingPage && (
+            <Link
+              href="/"
+              className={cn(
+                'transition-colors hover:text-primary',
+                pathname === '/' ? 'text-primary' : 'text-muted-foreground'
+              )}
+            >
+              Home
+            </Link>
+          )}
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
                 'transition-colors hover:text-primary',
-                pathname === link.href ? 'text-primary' : 'text-muted-foreground'
+                pathname.startsWith(link.href) ? 'text-primary' : 'text-muted-foreground',
+                isLandingPage && ['/buy', '/dashboard', '/admin'].includes(link.href) ? 'hidden' : ''
               )}
             >
               {link.label}
