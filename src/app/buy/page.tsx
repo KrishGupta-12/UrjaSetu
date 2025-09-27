@@ -1,7 +1,9 @@
-import { allFarms } from '@/lib/mock-data';
+import { getAllFarms } from '@/services/farmService';
 import { BuyFarmCard } from '@/components/buy/buy-farm-card';
 
-export default function BuyPage() {
+export default async function BuyPage() {
+  const allFarms = await getAllFarms();
+
   return (
     <div className="container py-8">
       <div className="text-center mb-12">

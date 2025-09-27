@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import { useAuth } from '@/context/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
+  name: z.string().min(1, "Name is required"),
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(8, { message: "Password must be at least 8 characters." }),
   confirmPassword: z.string()
@@ -27,24 +30,64 @@ const formSchema = z.object({
 });
 
 export function SignupForm() {
+  const { signup, loginWithGoogle } = useAuth();
+  const { toast } = useToast();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: "",
       email: "",
       password: "",
       confirmPassword: ""
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // TODO: Implement actual signup logic
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await signup(values.email, values.password, values.name);
+      toast({ title: 'Account Created Successfully' });
+      // Redirect is handled by AuthProvider
+    } catch (error: any) {
+      toast({
+        title: 'Signup Failed',
+        description: error.message || 'An unexpected error occurred.',
+        variant: 'destructive',
+      });
+    }
   }
+
+  const handleGoogleSignIn = async () => {
+    try {
+      await loginWithGoogle();
+      toast({ title: 'Signed in with Google' });
+    } catch (error: any) {
+      toast({
+        title: 'Google Sign-In Failed',
+        description: error.message || 'Could not sign in with Google.',
+        variant: 'destructive',
+      });
+    }
+  };
+
 
   return (
     <div className="space-y-6">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Your Name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="email"
@@ -84,8 +127,8 @@ export function SignupForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full">
-            Create Account
+          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? 'Creating Account...' : 'Create Account'}
           </Button>
         </form>
       </Form>
@@ -99,7 +142,7 @@ export function SignupForm() {
           </span>
         </div>
       </div>
-      <Button variant="outline" className="w-full">
+      <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
         <svg role="img" viewBox="0 0 24 24" className="mr-2 h-4 w-4"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.87 0-7.02-3.15-7.02-7.02s3.15-7.02 7.02-7.02c2.2 0 3.68.86 4.5 1.62l2.35-2.35C18.42 2.37 15.82 1 12.48 1 7.02 1 3 5.02 3 9.5s4.02 8.5 9.48 8.5c2.83 0 5.1-1 6.7-2.73 1.67-1.73 2.4-4.23 2.4-6.48 0-.54-.05-.9-.12-1.28H12.48z"></path></svg>
         Google
       </Button>

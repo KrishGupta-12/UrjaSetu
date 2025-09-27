@@ -1,9 +1,9 @@
-export type Holding = {
+export type UserHolding = {
+  id?: string;
   farmId: string;
   farmName: string;
   farmLocation: string;
   tokens: number;
-  totalTokens: number;
   imageUrlId: string;
 };
 
@@ -28,9 +28,8 @@ export type Farm = {
 };
 
 export type User = {
-    id: string;
+    uid: string;
     name: string;
     email: string;
     role: 'user' | 'admin';
-    totalTokens: number;
 };

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -8,23 +8,40 @@ import { Button } from '@/components/ui/button';
 import { CreditCard, Landmark } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { purchaseTokens } from '@/services/farmService';
 
+type PaymentOptionsProps = {
+    userId: string;
+    farmId: string;
+    tokens: number;
+}
 
-export function PaymentOptions() {
+export function PaymentOptions({ userId, farmId, tokens }: PaymentOptionsProps) {
     const [selectedOption, setSelectedOption] = useState('card');
+    const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
     const router = useRouter();
 
     const handlePayment = () => {
-        // In a real app, you would handle payment processing here.
-        toast({
-            title: "Payment Successful!",
-            description: "Your tokens have been added to your portfolio.",
-        });
+        startTransition(async () => {
+            try {
+                await purchaseTokens(userId, farmId, tokens);
+                toast({
+                    title: "Payment Successful!",
+                    description: "Your tokens have been added to your portfolio.",
+                });
 
-        setTimeout(() => {
-            router.push('/dashboard');
-        }, 2000);
+                router.push('/dashboard');
+
+            } catch (error: any) {
+                console.error(error);
+                toast({
+                    title: "Payment Failed",
+                    description: error.message || "An unexpected error occurred.",
+                    variant: "destructive",
+                });
+            }
+        });
     }
 
     return (
@@ -47,7 +64,9 @@ export function PaymentOptions() {
                 </RadioGroup>
             </CardContent>
             <CardFooter>
-                 <Button className="w-full" size="lg" onClick={handlePayment}>Pay Now</Button>
+                 <Button className="w-full" size="lg" onClick={handlePayment} disabled={isPending}>
+                    {isPending ? 'Processing...' : 'Pay Now'}
+                 </Button>
             </CardFooter>
         </Card>
     )

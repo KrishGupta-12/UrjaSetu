@@ -14,9 +14,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const noHeaderPaths = ['/login', '/signup'];
-  const showHeader = !noHeaderPaths.includes(pathname) && !pathname.startsWith('/admin');
-  const showFooter = !pathname.startsWith('/admin');
+  const noHeaderFooterPaths = ['/login', '/signup'];
+  const showHeader = !noHeaderFooterPaths.includes(pathname);
+  const showFooter = !noHeaderFooterPaths.includes(pathname);
 
   return (
     <html lang="en" suppressHydrationWarning>

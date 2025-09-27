@@ -1,16 +1,18 @@
 import Image from 'next/image';
-import type { Holding } from '@/lib/types';
+import type { UserHolding, Farm } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { placeholderImages as PlaceHolderImages } from '@/lib/placeholder-images.json';
 import { MapPin } from 'lucide-react';
+import { getFarmById } from '@/services/farmService';
 
 type FarmCardProps = {
-  holding: Holding;
+  holding: UserHolding;
+  farm: Farm;
 };
 
-export function FarmCard({ holding }: FarmCardProps) {
-  const ownershipPercentage = (holding.tokens / holding.totalTokens) * 100;
+export function FarmCard({ holding, farm }: FarmCardProps) {
+  const ownershipPercentage = (holding.tokens / farm.totalTokens) * 100;
   const farmImage = PlaceHolderImages.find(p => p.id === holding.imageUrlId);
 
   return (
@@ -43,7 +45,7 @@ export function FarmCard({ holding }: FarmCardProps) {
           </div>
           <div className="flex justify-between items-baseline">
              <span className="text-sm font-medium">Ownership:</span>
-            <span className="font-bold text-lg">{ownershipPercentage.toFixed(2)}%</span>
+            <span className="font-bold text-lg">{ownershipPercentage.toFixed(4)}%</span>
           </div>
           <Progress value={ownershipPercentage} className="w-full h-2 mt-2" />
         </div>

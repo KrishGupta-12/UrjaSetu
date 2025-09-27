@@ -29,12 +29,11 @@ import { Input } from '@/components/ui/input';
 type AddEditFarmDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (farm: Farm) => void;
+  onSave: (farm: Omit<Farm, 'id'> | Farm) => void;
   farm?: Farm;
 };
 
 const formSchema = z.object({
-    id: z.string().optional(),
     imageUrlId: z.string().optional(),
     name: z.string().min(1, "Farm name is required."),
     location: z.string().min(1, "Location is required."),
@@ -42,38 +41,45 @@ const formSchema = z.object({
     totalTokens: z.coerce.number().min(1, "Total tokens must be at least 1."),
     availableTokens: z.coerce.number().min(0, "Available tokens cannot be negative."),
     pricePerToken: z.coerce.number().min(0, "Price must be a positive number."),
+}).refine(data => data.availableTokens <= data.totalTokens, {
+    message: "Available tokens cannot exceed total tokens.",
+    path: ["availableTokens"],
 });
 
 export function AddEditFarmDialog({ open, onOpenChange, onSave, farm }: AddEditFarmDialogProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: farm || {
       name: '',
       location: '',
       capacityMw: 0,
       totalTokens: 10000,
       availableTokens: 10000,
       pricePerToken: 5000,
+      imageUrlId: `farm-${Math.random().toString(36).substring(7)}`
     }
   });
 
   useEffect(() => {
-    if (farm) {
-      form.reset(farm);
-    } else {
-      form.reset({
-        name: '',
-        location: '',
-        capacityMw: 0,
-        totalTokens: 10000,
-        availableTokens: 10000,
-        pricePerToken: 5000,
-      });
+    if (open) {
+        form.reset(farm || {
+            name: '',
+            location: '',
+            capacityMw: 0,
+            totalTokens: 10000,
+            availableTokens: 10000,
+            pricePerToken: 5000,
+            imageUrlId: `farm-${Math.random().toString(36).substring(7)}`
+        });
     }
   }, [farm, open, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onSave(values as Farm);
+    if (farm) {
+      onSave({ ...values, id: farm.id });
+    } else {
+      onSave(values);
+    }
   }
 
   const title = farm ? "Edit Farm" : "Add New Farm";

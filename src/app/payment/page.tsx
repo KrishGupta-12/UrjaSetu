@@ -1,15 +1,27 @@
 import { OrderSummary } from '@/components/payment/order-summary';
 import { PaymentOptions } from '@/components/payment/payment-options';
-import { allFarms } from '@/lib/mock-data';
+import { getFarmById } from '@/services/farmService';
+import { getCurrentUser } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 
-export default function PaymentPage({
+export default async function PaymentPage({
   searchParams,
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect('/login');
+  }
+  
   const farmId = searchParams?.farmId as string;
   const tokens = searchParams?.tokens ? parseInt(searchParams.tokens as string) : 1;
-  const farm = allFarms.find(f => f.id === farmId);
+  
+  if(!farmId || !tokens) {
+    redirect('/buy');
+  }
+
+  const farm = await getFarmById(farmId);
 
   if (!farm) {
     return (
@@ -32,7 +44,7 @@ export default function PaymentPage({
       </div>
       <div className="grid md:grid-cols-2 gap-12">
         <OrderSummary farm={farm} tokens={tokens} totalCost={totalCost} />
-        <PaymentOptions />
+        <PaymentOptions userId={user.uid} farmId={farm.id} tokens={tokens} />
       </div>
     </div>
   );

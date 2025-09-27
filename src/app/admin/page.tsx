@@ -1,9 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Landmark, Zap } from "lucide-react";
-import { allFarms } from "@/lib/mock-data";
+import { getAllFarms } from "@/services/farmService";
 import { PredictiveOutputChart } from "@/components/admin/predictive-output-chart";
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  const allFarms = await getAllFarms();
   const managedFarms = allFarms.length;
   const totalCapacity = allFarms.reduce((sum, farm) => sum + farm.capacityMw, 0);
 

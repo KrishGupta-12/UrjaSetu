@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -26,7 +27,8 @@ const formSchema = z.object({
 
 export function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -36,16 +38,18 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    if (values.email === 'admin@example.com' && values.password === 'adminpassword') {
-      login('admin');
-      router.push('/admin');
-    } else if (values.email === 'user@example.com' && values.password === 'password123') {
-      login('user');
-      router.push('/dashboard');
-    } else {
-      // Basic error handling for demo
-      form.setError('email', { message: 'Invalid credentials' });
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await login(values.email, values.password);
+      toast({ title: 'Login Successful' });
+      // The redirect is handled by the AuthProvider
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        title: 'Login Failed',
+        description: error.message || 'An unexpected error occurred.',
+        variant: 'destructive'
+      });
     }
   }
 
@@ -56,6 +60,19 @@ export function LoginForm() {
     } else {
       form.setValue('email', 'admin@example.com');
       form.setValue('password', 'adminpassword');
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      await loginWithGoogle();
+      toast({ title: 'Signed in with Google' });
+    } catch (error: any) {
+      toast({
+        title: 'Google Sign-In Failed',
+        description: error.message || 'Could not sign in with Google.',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -89,8 +106,8 @@ export function LoginForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full">
-            Log In
+          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? 'Logging in...' : 'Log In'}
           </Button>
         </form>
       </Form>
@@ -117,7 +134,7 @@ export function LoginForm() {
           </span>
         </div>
       </div>
-      <Button variant="outline" className="w-full">
+      <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
         <svg role="img" viewBox="0 0 24 24" className="mr-2 h-4 w-4"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.87 0-7.02-3.15-7.02-7.02s3.15-7.02 7.02-7.02c2.2 0 3.68.86 4.5 1.62l2.35-2.35C18.42 2.37 15.82 1 12.48 1 7.02 1 3 5.02 3 9.5s4.02 8.5 9.48 8.5c2.83 0 5.1-1 6.7-2.73 1.67-1.73 2.4-4.23 2.4-6.48 0-.54-.05-.9-.12-1.28H12.48z"></path></svg>
         Google
       </Button>
