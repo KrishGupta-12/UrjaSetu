@@ -15,9 +15,7 @@ export default function AdminLayout({
       <SidebarInset>
         <header className="flex items-center justify-between p-4 sm:p-6 lg:p-8 lg:hidden border-b">
           <h1 className="font-headline text-xl font-bold">UrjaSetu Admin</h1>
-          <SidebarTrigger asChild>
-            <Button variant="outline" size="icon" />
-          </SidebarTrigger>
+          <SidebarTrigger />
         </header>
         <div className="p-4 sm:p-6 lg:p-8">
             {children}
