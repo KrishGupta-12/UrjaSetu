@@ -43,46 +43,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-            setLoading(true);
             if (firebaseUser) {
                 const idToken = await firebaseUser.getIdToken();
-                // Create session cookie
-                await fetch('/api/auth/session', {
+                
+                const res = await fetch('/api/auth/session', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ idToken }),
                 });
-                
-                let userDoc = await getUser(firebaseUser.uid);
-                
-                if (!userDoc) { // New user via Google Sign In
-                    const newUser: User = {
-                      uid: firebaseUser.uid,
-                      email: firebaseUser.email!,
-                      name: firebaseUser.displayName || firebaseUser.email!.split('@')[0],
-                      role: 'user', // Default role for Google sign-in
-                    };
-                    await createUser(newUser);
-                    userDoc = await getUser(firebaseUser.uid);
-                }
 
-                if(userDoc) {
-                    const newAuthState = { isAuthenticated: true, user: userDoc, role: userDoc.role };
-                    setAuthState(newAuthState);
+                if(res.ok) {
+                    let userDoc = await getUser(firebaseUser.uid);
                     
-                    // Force redirect after login/signup is complete
-                    const targetPath = newAuthState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
-                    if (!pathname.startsWith('/dashboard')) {
-                         router.push(targetPath);
+                    if (!userDoc) { 
+                        const newUser: User = {
+                          uid: firebaseUser.uid,
+                          email: firebaseUser.email!,
+                          name: firebaseUser.displayName || firebaseUser.email!.split('@')[0],
+                          role: 'user', 
+                        };
+                        await createUser(newUser);
+                        userDoc = await getUser(firebaseUser.uid);
                     }
-                } else {
-                    await fetch('/api/auth/session', { method: 'DELETE' });
-                    setAuthState({ isAuthenticated: false, user: null, role: null });
+
+                    if(userDoc) {
+                        const newAuthState = { isAuthenticated: true, user: userDoc, role: userDoc.role };
+                        setAuthState(newAuthState);
+                        
+                        const targetPath = newAuthState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
+                        router.push(targetPath);
+                    }
                 }
 
             } else {
-                setAuthState({ isAuthenticated: false, user: null, role: null });
                 await fetch('/api/auth/session', { method: 'DELETE' });
+                setAuthState({ isAuthenticated: false, user: null, role: null });
             }
             setLoading(false);
         });
@@ -119,10 +114,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const logout = async () => {
+        setLoading(true);
         await signOut(auth);
-        // The onAuthStateChanged listener will handle clearing state and session cookies
+        await fetch('/api/auth/session', { method: 'DELETE' });
+        setAuthState({ isAuthenticated: false, user: null, role: null });
         toast({title: 'Logged Out', description: 'You have been successfully logged out.'});
         router.push('/login');
+        setLoading(false);
     };
 
     return (

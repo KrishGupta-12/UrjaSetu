@@ -1,12 +1,11 @@
 "use server";
 
 import { db } from "@/lib/firebase";
-import { doc, setDoc, getDoc, collection, getDocs, writeBatch } from "firebase/firestore";
+import { doc, setDoc, getDoc, collection, getDocs, writeBatch, query, where } from "firebase/firestore";
 import type { User, UserHolding, Distribution, Farm } from "@/lib/types";
 
 export async function createUser(user: User): Promise<void> {
     const userRef = doc(db, "users", user.uid);
-    // Check if user already exists before creating to avoid overwriting role on Google sign-in
     const userSnap = await getDoc(userRef);
     if (!userSnap.exists()) {
         await setDoc(userRef, {
@@ -16,7 +15,6 @@ export async function createUser(user: User): Promise<void> {
             role: user.role || 'user',
         });
         
-        // Only create initial data for 'user' roles
         if ((user.role || 'user') === 'user') {
             await createInitialUserData(user.uid);
         }
@@ -48,11 +46,10 @@ export async function getDistributionHistory(uid: string): Promise<Distribution[
 async function createInitialUserData(uid: string) {
     const batch = writeBatch(db);
 
-    // Dummy Holding
     const holdingsCollection = collection(db, "users", uid, "holdings");
     const newHoldingRef = doc(holdingsCollection);
     const holdingData: UserHolding = {
-        farmId: "karnataka-solarpark",
+        farmId: "pavagada-solarpark",
         farmName: "Pavagada Solar Park",
         farmLocation: "Karnataka",
         tokens: 150,
@@ -60,7 +57,6 @@ async function createInitialUserData(uid: string) {
     };
     batch.set(newHoldingRef, holdingData);
     
-    // Dummy Distribution History
     const distCollection = collection(db, "users", uid, "distributions");
     const dist1Ref = doc(distCollection);
     const dist2Ref = doc(distCollection);
@@ -122,7 +118,6 @@ async function populateInitialFarms() {
 
         const batch = writeBatch(db);
         initialFarms.forEach(farm => {
-             // Let Firestore generate the ID by using collection.doc()
             const docRef = doc(farmsCollection, farm.imageUrlId.replace('farm-', ''));
             batch.set(docRef, farm);
         });
@@ -131,5 +126,11 @@ async function populateInitialFarms() {
     }
 }
 
-// Run this on server start
-populateInitialFarms();
+
+(async () => {
+  try {
+    await populateInitialFarms();
+  } catch (err) {
+    console.error('Error populating initial farms', err);
+  }
+})();
