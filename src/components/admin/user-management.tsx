@@ -11,7 +11,7 @@ import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 
 export function UserManagement() {
-    const [users, setUsers] = useState<User[]>(allUsers);
+    const [users, setUsers] = useState<User[]>(allUsers || []);
 
     return (
         <Card className="rounded-2xl shadow-lg">

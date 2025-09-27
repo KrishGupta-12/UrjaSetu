@@ -40,19 +40,17 @@ export function Header() {
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         
-        { authState.isAuthenticated && (
+        { authState.isAuthenticated && !isLandingPage && (
             <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-            {!isLandingPage && (
                 <Link
                 href="/"
                 className={cn(
                     'transition-colors hover:text-primary',
-                    pathname === '/' ? 'text-primary' : 'text-muted-foreground'
+                    'text-muted-foreground'
                 )}
                 >
                 Home
                 </Link>
-            )}
             {navLinks.map((link) => (
                 <Link
                 key={link.href}
@@ -65,17 +63,6 @@ export function Header() {
                 {link.label}
                 </Link>
             ))}
-            {authState.role === 'admin' && (
-                <Link
-                    href="/admin"
-                    className={cn(
-                        'transition-colors hover:text-primary',
-                        pathname.startsWith('/admin') ? 'text-primary' : 'text-muted-foreground'
-                    )}
-                >
-                    Admin Panel
-                </Link>
-            )}
             </nav>
         )}
 

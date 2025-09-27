@@ -1,10 +1,14 @@
 import { Holdings } from '@/components/dashboard/holdings';
 import { DistributionHistory } from '@/components/dashboard/distribution-history';
-import { userHoldings, distributionHistory } from '@/lib/mock-data';
+import { userHoldings, distributionHistory, allFarms } from '@/lib/mock-data';
 
 export default function DashboardPage() {
-  const totalValue = userHoldings.length * 1000; // Mock value
-  const monthlyEarnings = 227.4; // Mock value
+  const totalValue = userHoldings.reduce((acc, holding) => {
+    const farm = allFarms.find(f => f.id === holding.farmId);
+    return acc + (holding.tokens * (farm?.pricePerToken || 0));
+  }, 0);
+  
+  const monthlyEarnings = distributionHistory.filter(d => d.month === 'July 2024').reduce((sum, dist) => sum + dist.creditInr, 0);
 
   return (
     <div className="container py-8">
