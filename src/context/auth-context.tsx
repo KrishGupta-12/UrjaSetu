@@ -11,7 +11,6 @@ import {
     signInWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
-    User as FirebaseUser,
 } from 'firebase/auth';
 import type { User } from '@/lib/types';
 import { createUser, getUser } from '@/services/userService';
@@ -27,10 +26,10 @@ type AuthState = {
 type AuthContextType = {
     authState: AuthState;
     loading: boolean;
-    login: (email: string, password: string) => Promise<FirebaseUser>;
-    signup: (email: string, password: string, name: string, role: 'user' | 'admin') => Promise<FirebaseUser>;
+    login: (email: string, password: string) => Promise<'user' | 'admin'>;
+    signup: (email: string, password: string, name: string, role: 'user' | 'admin') => Promise<void>;
     logout: () => Promise<void>;
-    loginWithGoogle: () => Promise<FirebaseUser>;
+    loginWithGoogle: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -48,7 +47,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (firebaseUser) {
                 const idToken = await firebaseUser.getIdToken();
                 
-                // First, try to create a server session
                 const res = await fetch('/api/auth/session', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -58,7 +56,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 if(res.ok) {
                     let userDoc = await getUser(firebaseUser.uid);
                     
-                    // Handle new users from Google sign-in
                     if (!userDoc) { 
                         const newUser: User = {
                           uid: firebaseUser.uid,
@@ -67,14 +64,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                           role: 'user', // Default role for Google Sign-in
                         };
                         await createUser(newUser);
-                        userDoc = newUser; // Use the newly created user object
+                        userDoc = newUser;
                     }
 
                     if(userDoc) {
                         setAuthState({ isAuthenticated: true, user: userDoc, role: userDoc.role });
                     }
                 } else {
-                    // Session creation failed, so log out
                     await signOut(auth);
                     setAuthState({ isAuthenticated: false, user: null, role: null });
                 }
@@ -91,19 +87,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         if (!loading && authState.isAuthenticated) {
-            const publicRoutes = ['/login', '/signup'];
-            if (publicRoutes.includes(pathname)) {
-                 const targetPath = authState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
-                 router.push(targetPath);
+            const targetPath = authState.role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
+            
+            // Redirect from public pages if logged in
+            if (['/login', '/signup'].includes(pathname)) {
+                router.push(targetPath);
+            }
+            // Redirect from wrong dashboard
+            else if (authState.role === 'admin' && !pathname.startsWith('/dashboard/admin')) {
+                // allow admins on main site
+                if (pathname.startsWith('/dashboard/user')) router.push(targetPath);
+            } else if (authState.role === 'user' && pathname.startsWith('/dashboard/admin')) {
+                router.push(targetPath);
             }
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [authState, loading, pathname]);
+    }, [authState.isAuthenticated, authState.role, pathname, loading]);
     
     const login = async (email: string, password: string) => {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        // onAuthStateChanged will handle state update and redirect
-        return userCredential.user;
+        const user = await getUser(userCredential.user.uid);
+        if (!user) {
+            throw new Error("User data not found.");
+        }
+        // The onAuthStateChanged listener will handle the global state update.
+        // We return the role to the form for immediate redirection.
+        return user.role;
     };
 
     const signup = async (email: string, password: string, name: string, role: 'user' | 'admin') => {
@@ -117,21 +126,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
         await createUser(newUser);
         // onAuthStateChanged will handle state update and redirect
-        return firebaseUser;
     };
 
     const loginWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
+        await signInWithPopup(auth, provider);
         // onAuthStateChanged will handle the rest
-        return result.user;
     }
 
     const logout = async () => {
         setLoading(true);
         await signOut(auth);
         await fetch('/api/auth/session', { method: 'DELETE' });
-        // State will be updated by onAuthStateChanged
+        setAuthState({ isAuthenticated: false, user: null, role: null });
         toast({title: 'Logged Out', description: 'You have been successfully logged out.'});
         router.push('/login');
         setLoading(false);

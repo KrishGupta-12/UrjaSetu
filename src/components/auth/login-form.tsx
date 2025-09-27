@@ -40,9 +40,11 @@ export function LoginForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await login(values.email, values.password);
+      const role = await login(values.email, values.password);
       toast({ title: 'Login Successful' });
-      // The redirect is handled by the AuthProvider
+      // The redirect is now handled here directly
+      const targetPath = role === 'admin' ? '/dashboard/admin' : '/dashboard/user';
+      router.push(targetPath);
     } catch (error: any) {
       console.error(error);
       toast({
@@ -57,6 +59,7 @@ export function LoginForm() {
     try {
       await loginWithGoogle();
       toast({ title: 'Signed in with Google' });
+      // The redirect for google sign in is handled by the AuthProvider
     } catch (error: any) {
       toast({
         title: 'Google Sign-In Failed',
