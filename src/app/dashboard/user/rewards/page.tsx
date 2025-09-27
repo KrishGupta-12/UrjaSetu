@@ -1,7 +1,7 @@
 import { Achievements } from "@/components/dashboard/rewards/achievements";
 import { CarbonFootprint } from "@/components/dashboard/rewards/carbon-footprint";
 import { Leaderboard } from "@/components/dashboard/rewards/leaderboard";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EnvironmentalImpactScore } from "@/components/dashboard/rewards/environmental-impact-score";
 
 export default function RewardsPage() {
     return (
@@ -16,8 +16,9 @@ export default function RewardsPage() {
                     <Achievements />
                     <Leaderboard />
                 </div>
-                <div className="md:col-span-1">
+                <div className="md:col-span-1 space-y-8">
                     <CarbonFootprint />
+                    <EnvironmentalImpactScore />
                 </div>
             </div>
         </div>
