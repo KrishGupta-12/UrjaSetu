@@ -67,9 +67,9 @@ export function FarmDetails({ farm }: { farm: Farm }) {
               <CardTitle className="font-headline">Historical Performance</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-[250px] w-full">
+              <div className="h-80 w-full">
                 <ChartContainer config={chartConfig}>
-                  <AreaChart data={chartData} accessibilityLayer margin={{ left: -20, right: 10 }}>
+                  <AreaChart data={chartData} accessibilityLayer margin={{ left: 12, right: 12 }}>
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
                     <YAxis tickLine={false} axisLine={false} tickMargin={8} />
