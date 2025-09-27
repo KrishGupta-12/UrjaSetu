@@ -1,19 +1,47 @@
 'use client';
 import Link from 'next/link';
-import { Sun } from 'lucide-react';
+import {
+  Sun,
+  LayoutDashboard,
+  BarChart2,
+  Award,
+  Bell,
+  ShoppingCart,
+  MessageSquare,
+  Landmark,
+  CircuitBoard,
+  FileText,
+  Users,
+  Activity,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/auth-context';
 import { Skeleton } from '../ui/skeleton';
-import { UserDashboardHeader } from './user-dashboard-header';
-import { AdminDashboardHeader } from './admin-dashboard-header';
 
-const navLinks = [
-  { href: '/buy', label: 'Marketplace' },
-  { href: '/forum', label: 'Community' },
+const mainNavLinks = [
+  { href: '/buy', label: 'Marketplace', icon: ShoppingCart },
+  { href: '/forum', label: 'Community', icon: MessageSquare },
   { href: '/about', label: 'About' },
 ];
+
+const userDashboardLinks = [
+  { href: '/dashboard/user', label: 'Overview', icon: LayoutDashboard },
+  { href: '/dashboard/user/analytics', label: 'Analytics', icon: BarChart2 },
+  { href: '/dashboard/user/rewards', label: 'Rewards', icon: Award },
+  { href: '/dashboard/user/notifications', label: 'Notifications', icon: Bell },
+];
+
+const adminDashboardLinks = [
+  { href: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard },
+  { href: '/dashboard/admin/farms', label: 'Farms', icon: Landmark },
+  { href: '/dashboard/admin/distribution', label: 'Distribution', icon: CircuitBoard },
+  { href: '/dashboard/admin/reports', label: 'AI Reports', icon: FileText },
+  { href: '/dashboard/admin/users', label: 'Users', icon: Users },
+  { href: '/dashboard/admin/monitoring', label: 'Monitoring', icon: Activity },
+];
+
 
 export function Header() {
   const pathname = usePathname();
@@ -21,7 +49,16 @@ export function Header() {
   
   const isUserDashboard = pathname.startsWith('/dashboard/user');
   const isAdminDashboard = pathname.startsWith('/dashboard/admin');
-  const isDashboard = isUserDashboard || isAdminDashboard;
+
+  let navLinks = mainNavLinks;
+  if (authState.isAuthenticated) {
+    if (isUserDashboard) {
+        navLinks = [...userDashboardLinks, ...mainNavLinks.filter(l => l.href !== '/about')];
+    } else if (isAdminDashboard) {
+        navLinks = adminDashboardLinks;
+    }
+  }
+
 
   return (
     <header className={cn("sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60")}>
@@ -31,26 +68,21 @@ export function Header() {
           <span className="font-headline text-xl font-bold">UrjaSetu</span>
         </Link>
         
-        <div className="flex-1">
-            {isUserDashboard && <UserDashboardHeader />}
-            {isAdminDashboard && <AdminDashboardHeader />}
-            {!isDashboard && (
-              <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-                {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className={cn(
-                          'transition-colors hover:text-primary flex items-center gap-2',
-                          (pathname === link.href) ? 'text-primary' : 'text-muted-foreground'
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                ))}
-              </nav>
-            )}
-        </div>
+        <nav className="flex-1 items-center space-x-6 text-sm font-medium hidden md:flex">
+          {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                    'transition-colors hover:text-primary flex items-center gap-2',
+                    (pathname === link.href) ? 'text-primary' : 'text-muted-foreground'
+                )}
+              >
+                {link.icon && <link.icon className="h-4 w-4" />}
+                {link.label}
+              </Link>
+          ))}
+        </nav>
 
 
         <div className="flex items-center justify-end space-x-4">
